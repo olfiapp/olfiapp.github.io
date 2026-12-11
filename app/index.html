@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olfi · Encontrá perfumes parecidos y más baratos</title>
+<meta name="claude:search" content="Prototipo de Olfi, una app de perfumes. Buscás un perfume de diseñador, nicho o árabe y ves alternativas parecidas con porcentaje de similitud, descripción, precio y ahorro, con ilustraciones de frascos genéricos. Incluye Mi colección, que analiza tus perfumes por estación, familia y ocasión y recomienda qué sumar, y un registro simulado. Se ve como una app de celular violeta, rosa y lima.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joven, simple y divertida, en rioplatense, como un amigo que sabe de perfumes.
+   IDEA: una app de celular terminada, la cara real de Olfi.
+   PICTURE: la app misma, con frascos ilustrados por familia olfativa y barras de similitud.
+   COLOUR and TYPE: kit de marca Olfi: violeta, chicle de acento, lima solo para ahorro; Outfit.
+   LAYOUT: columna de app de 460px centrada, pestañas abajo; en el celu ocupa toda la pantalla. */
+:root{color-scheme:light dark;--fondo:light-dark(#fff,#120B22);--sup:light-dark(#F6F3FF,#1D1436);--tinta:light-dark(#1B1033,#F3EEFF);--suave:light-dark(#5E5478,#B3A9CC);--linea:light-dark(#E4DDF5,#33284F);--vio:light-dark(#6C3BFF,#8F6BFF);--sobrevio:light-dark(#fff,#120B22);--viosu:light-dark(#EEE8FF,#2A1F4D);--chicle:light-dark(#FF4F9A,#FF6FAE);--lima:#C6F432;--fija:#1B1033;--sa:light-dark(#13875A,#3DDC97);--sm:light-dark(#9A5B00,#F5B947);--sb:light-dark(#716A86,#A59DBA);--cd:light-dark(#2563EB,#6EA8FF);--cn:light-dark(#0B7375,#4FD1C5);--ca:light-dark(#B93C0A,#FF8A4C);--sobrecat:light-dark(#fff,#120B22);--bg:light-dark(#EEE8FF,#0b0716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tinta);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:460px;margin:0 auto;min-height:100vh;background:var(--fondo);display:flex;flex-direction:column;position:relative}
+@media(min-width:620px){.wrap{margin:24px auto;min-height:calc(100vh - 48px);border-radius:36px;box-shadow:0 24px 70px #2a1a6a33;overflow:hidden}}
+.top{padding:20px 24px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top svg{height:34px;width:auto}
+.who{font-size:14px;font-weight:600;color:var(--vio);background:var(--viosu);border:0;border-radius:999px;padding:8px 16px;min-height:40px}
+.demo{margin:0 24px;font-size:13px;color:var(--suave)}
+main{flex:1;padding:4px 24px 110px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tag{font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap;align-self:flex-start;color:var(--sobrecat)}
+.t-Diseñador{background:var(--cd)}.t-Nicho{background:var(--cn)}.t-Árabe{background:var(--ca)}
+.btl{flex:none;display:block}
+</style>
+<div class="wrap">
+<header class="top">
+ <svg viewBox="2 -24 196 116" role="img" aria-label="olfi" style="height:40px"><rect x="13" y="42" width="42" height="40" rx="15" fill="none" stroke="currentColor" stroke-width="11"/><rect x="28" y="30" width="12" height="9" fill="currentColor"/><rect x="23" y="16" width="22" height="14" rx="4" fill="currentColor"/><rect x="43" y="20" width="9" height="6" rx="2" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M82 14v68"/><path d="M128 82V34a18 18 0 0 1 18-18h6"/><path d="M114 44h30"/><path d="M180 48v34"/></g><circle cx="67.3" cy="12.0" r="1.8" fill="#FF4F9A"/><circle cx="81.1" cy="1.0" r="2.5" fill="#FF4F9A"/><circle cx="96.0" cy="-7.2" r="3.2" fill="#FF4F9A"/><circle cx="110.7" cy="-11.6" r="3.9" fill="#FF4F9A"/><circle cx="125.4" cy="-12.3" r="4.6" fill="#FF4F9A"/><circle cx="140.0" cy="-9.3" r="5.3" fill="#FF4F9A"/><circle cx="180" cy="22" r="10" fill="#FF4F9A"/></svg>
+ <button class="who" id="who" type="button">Ingresar</button>
+</header>
+<p class="demo">Versión de prueba: perfumes reales. Precios aproximados (≈ = estimado); % y votos de ejemplo. Fotos con licencia libre de Pexels y Unsplash; donde no hay foto, frasco ilustrado.</p>
+
+<main>
+<style>
+.hero{background:var(--vio);color:var(--sobrevio);border-radius:28px;padding:24px 20px 20px;margin:14px 0 0;position:relative}
+.pufs{position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none}
+.hero h1{position:relative;font-size:34px;font-weight:800;letter-spacing:-.02em;max-width:12ch}
+.hero p{margin:8px 0 16px;opacity:.9;max-width:30ch}
+.hero .puf{position:absolute;border-radius:50%;background:var(--chicle)}
+.sbox{position:relative}
+.sbox input{width:100%;font-size:16px;padding:14px 16px 14px 48px;border-radius:999px;border:2px solid transparent;background:var(--fondo);color:var(--tinta);min-height:54px}
+.sbox input:focus{border-color:var(--chicle);outline:none}
+.sbox>svg{position:absolute;left:17px;top:16px;width:22px;height:22px;stroke:var(--suave)}
+.sug{position:absolute;z-index:5;left:0;right:0;top:60px;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:20px;box-shadow:0 14px 34px #1b103333;overflow:hidden;display:none}
+.sug button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:10px 14px;min-height:56px;border-bottom:1px solid var(--linea)}
+.sug button:hover{background:var(--sup)}
+.sug span.nm{flex:1}.sug small{display:block;color:var(--suave)}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:24px 0 12px}
+.sec h3{font-size:21px;font-weight:700}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -24px;padding-inline:24px}
+.pop{flex:0 0 132px;scroll-snap-align:start;background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.pop b{font-size:15px;line-height:1.2}.pop small{color:var(--suave);font-size:13px}
+.pop .btl{margin:0 auto 4px}
+.phc{display:inline-block;margin-top:8px;font-size:12px;color:inherit;opacity:.75}
+.stats{margin:12px 0 0!important;font-size:13px;opacity:.85;max-width:none!important}
+.brands{display:flex;flex-wrap:wrap;gap:8px}
+.bchip{border:1.5px solid var(--linea);background:var(--fondo);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:500;min-height:42px;cursor:pointer}
+.bchip:hover{background:var(--sup)}.bchip span{color:var(--suave);font-weight:400;margin-left:4px}
+.deal{flex:0 0 200px;scroll-snap-align:start;background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;color:inherit;font:inherit;cursor:pointer}
+.deal .pair{display:flex;align-items:flex-end;justify-content:center;gap:6px}.deal .pair i{font-style:normal;color:var(--suave);padding-bottom:20px}
+.deal b{font-size:14px;line-height:1.2}.deal small{color:var(--suave);font-size:12.5px;line-height:1.3}
+.deal .big{display:inline-block;background:var(--lima);color:var(--fija);font-weight:800;border-radius:999px;padding:3px 10px;font-size:13px;align-self:flex-start}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.how div{background:var(--sup);border-radius:20px;padding:14px 10px;text-align:center;font-size:14px;font-weight:500}
+.how b{display:block;font-size:24px;color:var(--vio);font-weight:800}
+</style>
+<section class="view on" id="v-buscar">
+ <div class="hero">
+  <span class="pufs"><span class="puf" style="width:56px;height:56px;right:-10px;top:-12px"></span><span class="puf" style="width:26px;height:26px;right:40px;top:30px"></span><span class="puf" style="width:12px;height:12px;right:26px;top:66px"></span></span>
+  <h1>¿Qué perfume te gusta?</h1>
+  <p>Buscá cualquiera, de diseñador, nicho o árabe, y te mostramos los que huelen parecido.</p>
+  <div class="sbox">
+   <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+   <input id="q" type="search" placeholder="Ej: Aventus, Khamrah, Sauvage…" autocomplete="off" aria-label="Buscar perfume">
+   <div class="sug" id="sug"></div>
+  </div>
+  <p class="stats" id="stats"></p>
+ </div>
+ <div id="res"></div>
+</section>
+
+<style>
+.orig{background:var(--vio);color:var(--sobrevio);border-radius:28px;padding:18px;margin:18px 0 6px;display:flex;gap:16px;align-items:center}
+.orig .btl{background:#ffffff26;border-radius:20px;padding:8px}
+.orig h2{font-size:26px;font-weight:800;margin:6px 0 2px}
+.orig .meta{font-size:14px;opacity:.9}
+.back{border:0;background:none;color:var(--vio);font-weight:600;padding:10px 0;min-height:44px;margin-top:6px}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.notes span{font-size:12px;font-weight:500;background:#ffffff2e;border-radius:999px;padding:3px 9px}
+.card .notes span,.prof .notes span{background:var(--viosu);color:var(--tinta)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{border:1.5px solid var(--linea);background:var(--fondo);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:42px}
+.chip.on{background:var(--vio);color:var(--sobrevio);border-color:var(--vio)}
+.sec select{border:1.5px solid var(--linea);background:var(--fondo);border-radius:999px;padding:8px 12px;min-height:42px;font-size:14px}
+.card{background:var(--sup);border:1px solid var(--linea);border-radius:24px;padding:16px;margin-bottom:12px}
+.card .hd{display:flex;gap:14px;align-items:flex-start}
+.card .hd>div{flex:1}
+.card h4{font-size:18px;font-weight:700;line-height:1.2}
+.card .br{font-size:14px;color:var(--suave);margin:2px 0 6px}
+.sim{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.sim b{font-size:24px;font-weight:800;white-space:nowrap}
+.track{flex:1;height:10px;background:var(--viosu);border-radius:999px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.votes{font-size:12px;color:var(--suave);white-space:nowrap}
+.desc{margin:4px 0 12px;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--suave)}
+.facts .pr{color:var(--tinta);font-weight:700;font-size:16px}
+.save{background:var(--lima);color:var(--fija);font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
+.more{color:var(--suave);font-weight:600}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:46px;font-weight:600;font-size:15px}
+.b1{background:var(--vio);color:var(--sobrevio)}.b2{background:var(--viosu);color:var(--tinta)}
+.vote{display:none;gap:6px;flex-wrap:wrap;margin-top:10px}.vote.on{display:flex}
+.sug button.all{justify-content:center;min-height:48px;font-weight:600;color:var(--vio);background:var(--sup)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--fondo);border:1px solid var(--linea);border-radius:18px;padding:10px 14px;min-height:72px;color:inherit;font:inherit;cursor:pointer}
+.lrow:hover{background:var(--sup)}
+.lrow .nm{flex:1;min-width:0}.lrow .nm b{display:block}.lrow small{display:block;color:var(--suave);font-size:.82em}
+.lrow .lr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;max-width:40%}
+.cnt{color:var(--suave);font-size:.9em}
+.empty{text-align:center;color:var(--suave);padding:24px 10px}
+</style>
+
+<style>
+.ch h1,.acc h1{font-size:32px;font-weight:800;margin:16px 0 6px;letter-spacing:-.02em}
+.ch>p{color:var(--suave);margin:0 0 14px}
+.lock{background:var(--sup);border:1px solid var(--linea);border-radius:24px;padding:24px;text-align:center}
+.lock h3{font-size:22px;font-weight:700;margin:10px 0 6px}
+.lock p{color:var(--suave);margin:0 0 16px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.mi{position:relative;background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:10px 8px;text-align:center;font-size:13px;line-height:1.2}
+.mi b{display:block;font-size:14px;margin-top:4px}.mi small{color:var(--suave)}
+.mi .btl{margin:0 auto}
+.x{position:absolute;top:2px;right:2px;border:0;background:none;color:var(--suave);font-size:20px;width:36px;height:36px;border-radius:50%}
+.prof{background:var(--sup);border:1px solid var(--linea);border-radius:24px;padding:18px;margin:16px 0}
+.prof h3{font-size:21px;font-weight:700;margin-bottom:6px}
+.prof h5{margin:16px 0 6px;font-size:13px;color:var(--suave);font-weight:600}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.row .track i{background:var(--vio)}
+.row span:last-child{text-align:right;color:var(--suave)}
+.tip{background:var(--viosu);border-radius:24px;padding:18px;margin-bottom:12px}
+.tip h4{font-size:18px;font-weight:700;margin-bottom:4px}
+.tip>p{margin:0 0 10px;font-size:15px}
+.rec{background:var(--fondo);border-radius:18px;padding:10px 12px;margin-top:8px;display:flex;gap:12px;align-items:center}
+.rec>div{flex:1}.rec small{display:block;color:var(--suave);font-size:13px}
+.rec .why{color:var(--vio);font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat div{background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:14px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:800;color:var(--vio)}
+.stat span{font-size:13px;color:var(--suave)}
+</style>
+<section class="view" id="v-col"><div class="ch"><h1>Mi colección</h1><p>Cargá los perfumes que tenés y te decimos qué le falta.</p></div><div id="colBody"></div></section>
+<section class="view" id="v-cuenta"><div class="acc" id="accBody"></div></section>
+</main>
+
+<style>
+nav{position:sticky;bottom:0;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--fondo);border-top:1px solid var(--linea);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;padding:8px 4px;min-height:58px;border-radius:999px;font-size:13px;font-weight:600;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--vio);background:var(--viosu)}
+.modal{position:fixed;inset:0;background:#120b2299;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--fondo);width:100%;max-width:460px;border-radius:30px 30px 0 0;padding:26px 24px 30px;max-height:88vh;overflow:auto}
+.sheet h3{font-size:26px;font-weight:800;margin-bottom:6px}
+.sheet>p{color:var(--suave);margin:0 0 16px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--fondo);border:1.5px solid var(--linea);border-radius:999px;min-height:52px;font-weight:600;margin-bottom:10px}
+.or{text-align:center;color:var(--suave);font-size:13px;margin:10px 0}
+.sheet input{width:100%;padding:13px 16px;border-radius:999px;border:1.5px solid var(--linea);background:var(--sup);margin-bottom:10px;min-height:50px;font-size:16px}
+.alist{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ai{display:flex;align-items:center;gap:10px;background:var(--sup);border-radius:18px;padding:8px 10px}
+.ai>div{flex:1}.ai small{display:block;color:var(--suave);font-size:13px}
+.full{width:100%}
+.buyhd{display:flex;gap:14px;align-items:center;margin-bottom:14px}.buyhd small{display:block;color:var(--suave)}
+.tlist{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
+.tienda{background:var(--sup);border-radius:20px;padding:14px 16px}
+.tienda b{font-size:16px}.tienda small{display:block;color:var(--suave);font-size:13px;margin-top:2px}
+.tienda .tb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tienda .tb a{flex:1;min-width:110px;text-align:center;text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tienda .ok{display:inline-block;font-size:11px;font-weight:700;background:var(--viosu);color:var(--vio);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.noshop{background:var(--sup);border-radius:20px;padding:16px;margin:4px 0 14px;color:var(--suave);font-size:14px}
+.noshop b{color:var(--tinta);display:block;font-size:16px;margin-bottom:4px}
+.sell{border-top:1px solid var(--linea);margin-top:6px;padding-top:16px}
+.sell h4{font-size:17px;margin:0 0 4px}.sell p{color:var(--suave);font-size:14px;margin:0 0 10px}
+.ocomp{display:inline-block;margin-top:10px;margin-right:10px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:18px;font-size:14px;max-width:min(420px,90vw);opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<nav>
+ <button type="button" class="on" data-v="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar</button>
+ <button type="button" data-v="col"><svg viewBox="0 0 24 24"><path d="M10 3h4v4h-4zM8 7h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg>Mi colección</button>
+ <button type="button" data-v="cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Cuenta</button>
+</nav>
+</div>
+
+<div class="modal" id="mLogin" role="dialog" aria-modal="true" aria-labelledby="lt">
+ <form class="sheet" id="fLogin">
+  <h3 id="lt">Sumate a Olfi</h3>
+  <p id="lwhy">Guardá tu colección, votá similitudes y recibí recomendaciones.</p>
+  <button type="button" class="gbtn" id="gLogin"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>
+  <div class="or">o con tu email</div>
+  <input id="lname" placeholder="Tu nombre" autocomplete="name" required>
+  <input id="lmail" type="email" placeholder="tu@email.com" autocomplete="email" required>
+  <button class="btn b1 full" type="submit">Crear cuenta</button>
+  <button class="btn b2 full" type="button" id="lClose" style="margin-top:8px">Ahora no</button>
+  <p style="font-size:12px;margin:12px 0 0;color:var(--suave)">Registro simulado: en el prototipo no se envía nada.</p>
+ </form>
+</div>
+<div class="modal" id="mAdd" role="dialog" aria-modal="true" aria-labelledby="at">
+ <div class="sheet">
+  <h3 id="at">Agregar perfume</h3>
+  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" placeholder="Buscá el perfume que tenés" autocomplete="off" aria-label="Buscar perfume para agregar" style="background:var(--sup);border-color:var(--linea)"></div>
+  <div class="alist" id="alist"></div>
+  <button class="btn b1 full" type="button" id="aClose">Listo</button>
+ </div>
+</div>
+<div class="modal" id="mBuy" role="dialog" aria-modal="true" aria-labelledby="bt">
+ <div class="sheet" id="buyBody"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P=[
+{id:'aventus',n:'Aventus',b:'Creed',c:'Nicho',p:600000,no:['piña','abedul ahumado','almizcle','musgo'],f:'frutal amaderado',s:'todo',o:'día',d:8,pr:'alta'},
+{id:'cdnim',n:'Club de Nuit Intense Man',b:'Armaf',c:'Árabe',p:60000,no:['limón','piña','abedul','almizcle'],f:'frutal amaderado',s:'todo',o:'día',d:9,pr:'alta'},
+{id:'supremacy',n:'Supremacy Not Only Intense',b:'Afnan',c:'Árabe',p:70000,no:['grosella','piña','musgo','ámbar'],f:'frutal amaderado',s:'todo',o:'noche',d:10,pr:'alta'},
+{id:'explorer',n:'Explorer',b:'Montblanc',c:'Diseñador',p:140000,no:['bergamota','vetiver','pachulí','cuero'],f:'amaderado',s:'todo',o:'día',d:7,pr:'media'},
+{id:'br540',n:'Baccarat Rouge 540',b:'Maison Francis Kurkdjian',c:'Nicho',p:875000,no:['azafrán','jazmín','ámbar gris','cedro'],f:'ambarado',s:'todo',o:'noche',d:10,pr:'alta'},
+{id:'untold',n:'Club de Nuit Untold',b:'Armaf',c:'Árabe',p:70000,no:['azafrán','jazmín','ámbar gris','cedro'],f:'ambarado',s:'todo',o:'noche',d:10,pr:'alta'},
+{id:'angels',n:"Angels' Share",b:'Kilian',c:'Nicho',p:475000,no:['coñac','canela','haba tonka','vainilla'],f:'gourmand',s:'invierno',o:'noche',d:8,pr:'media'},
+{id:'khamrah',n:'Khamrah',b:'Lattafa',c:'Árabe',p:50000,no:['canela','dátiles','praliné','vainilla'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'elixir',n:'Sauvage Elixir',b:'Dior',c:'Diseñador',p:300000,no:['especias','lavanda','regaliz','sándalo'],f:'especiado',s:'invierno',o:'noche',d:10,pr:'alta'},
+{id:'asad',n:'Asad',b:'Lattafa',c:'Árabe',p:50000,no:['pimienta negra','tabaco','vainilla','pachulí'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'ultramale',n:'Ultra Male',b:'Jean Paul Gaultier',c:'Diseñador',p:190000,no:['pera','lavanda','vainilla','canela'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'ninepm',n:'9pm',b:'Afnan',c:'Árabe',p:55200,no:['manzana','lavanda','vainilla','canela'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'yedp',n:'Y Eau de Parfum',b:'Yves Saint Laurent',c:'Diseñador',p:210000,no:['manzana','jengibre','salvia','ámbar'],f:'fresco',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'fakhar',n:'Fakhar Black',b:'Lattafa',c:'Árabe',p:38000,no:['manzana','jengibre','lavanda','ámbar'],f:'fresco',s:'todo',o:'todo',d:7,pr:'media'},
+{id:'adg',n:'Acqua di Giò',b:'Giorgio Armani',c:'Diseñador',p:309400,no:['limón','notas marinas','jazmín','cedro'],f:'cítrico',s:'verano',o:'día',d:6,pr:'media'},
+{id:'lightblue',n:'Light Blue pour Homme',b:'Dolce & Gabbana',c:'Diseñador',p:130000,no:['pomelo','enebro','romero','almizcle'],f:'cítrico',s:'verano',o:'día',d:5,pr:'media'},
+{id:'hawas',n:'Hawas',b:'Rasasi',c:'Árabe',p:55000,no:['manzana','canela','notas acuáticas','ámbar gris'],f:'acuático',s:'verano',o:'todo',d:8,pr:'alta'},
+{id:'santal',n:'Santal 33',b:'Le Labo',c:'Nicho',p:420000,no:['sándalo','cuero','cardamomo','iris'],f:'amaderado',s:'todo',o:'todo',d:8,pr:'media'},
+{id:'oudwood',n:'Oud Wood',b:'Tom Ford',c:'Nicho',p:450000,no:['oud','sándalo','vetiver','haba tonka'],f:'amaderado',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'goodgirl',n:'Good Girl',b:'Carolina Herrera',c:'Diseñador',p:180000,no:['almendra','jazmín','tuberosa','cacao'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'qimmah',n:'Qimmah for Women',b:'Lattafa',c:'Árabe',p:60000,est:1,no:['almendra','jazmín','tuberosa','café'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'blackopium',n:'Black Opium',b:'Yves Saint Laurent',c:'Diseñador',p:187000,no:['café','pera','jazmín','vainilla'],f:'gourmand',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'operanoir',n:'Opera Noir',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['pera','café','jazmín','vainilla'],f:'gourmand',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'khamrahqahwa',n:'Khamrah Qahwa',b:'Lattafa',c:'Árabe',p:48600,no:['café','canela','jengibre','praliné'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'delina',n:'Delina',b:'Parfums de Marly',c:'Nicho',p:650000,est:1,no:['lichi','ruibarbo','rosa','almizcle'],f:'floral',s:'todo',o:'día',d:8,pr:'media'},
+{id:'delilah',n:'Delilah',b:'Maison Alhambra',c:'Árabe',p:60000,est:1,no:['lichi','ruibarbo','rosa','peonía'],f:'floral',s:'todo',o:'día',d:7,pr:'media'},
+{id:'angelnova',n:'Angel Nova',b:'Mugler',c:'Diseñador',p:270000,no:['frambuesa','lichi','rosa','vainilla'],f:'frutal',s:'todo',o:'día',d:7,pr:'media'},
+{id:'mayar',n:'Mayar',b:'Lattafa',c:'Árabe',p:58900,no:['frambuesa','lichi','rosa','vainilla'],f:'frutal',s:'todo',o:'día',d:7,pr:'media'},
+{id:'yara',n:'Yara',b:'Lattafa',c:'Árabe',p:85000,no:['orquídea','fruta tropical','vainilla','almizcle'],f:'dulce',s:'todo',o:'día',d:7,pr:'media'},
+{id:'lostcherry',n:'Lost Cherry',b:'Tom Ford',c:'Nicho',p:650000,est:1,no:['cereza negra','licor de cereza','almendra','haba tonka'],f:'gourmand',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'cherrybouquet',n:'Cherry Bouquet',b:'Afnan',c:'Árabe',p:60000,est:1,no:['cereza','almendra','ciruela','vainilla'],f:'gourmand',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'ldbs',n:"Love, Don't Be Shy",b:'Kilian',c:'Nicho',p:500000,est:1,no:['azahar','rosa','malvavisco','almizcle'],f:'dulce',s:'todo',o:'noche',d:9,pr:'alta'},
+{id:'ansaamgold',n:'Ansaam Gold',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['pera','frambuesa','rosa','vainilla'],f:'dulce',s:'todo',o:'noche',d:8,pr:'alta'},
+{id:'bleu',n:'Bleu de Chanel EDP',b:'Chanel',c:'Diseñador',p:307000,est:1,no:['cítricos','incienso','cedro','sándalo'],f:'amaderado',s:'todo',o:'todo',d:8,pr:'media'},
+{id:'cdniconic',n:'Club de Nuit Iconic',b:'Armaf',c:'Árabe',p:75000,est:1,no:['cítricos','menta','cedro','sándalo'],f:'amaderado',s:'todo',o:'todo',d:8,pr:'media'},
+{id:'lemaleelixir',n:'Le Male Elixir',b:'Jean Paul Gaultier',c:'Diseñador',p:200000,no:['lavanda','menta','vainilla','tabaco'],f:'dulce',s:'invierno',o:'noche',d:10,pr:'alta'},
+{id:'kingdom',n:'The Kingdom',b:'Lattafa',c:'Árabe',p:60000,est:1,no:['lavanda','menta','vainilla','tabaco'],f:'dulce',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'swy',n:'Stronger With You Intensely',b:'Emporio Armani',c:'Diseñador',p:214000,no:['pimienta rosa','cardamomo','salvia','vainilla'],f:'dulce',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'odysseywhite',n:'Odyssey Homme White Edition',b:'Armaf',c:'Árabe',p:55000,est:1,no:['menta','pimienta rosa','cardamomo','piña'],f:'dulce',s:'todo',o:'noche',d:8,pr:'media'},
+{id:'layton',n:'Layton',b:'Parfums de Marly',c:'Nicho',p:480000,est:1,no:['manzana','lavanda','cardamomo','vainilla'],f:'especiado',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'rugir',n:"The Lion's Club Rugir",b:'Armaf',c:'Árabe',p:60000,est:1,no:['manzana','lavanda','cardamomo','vainilla'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'althair',n:'Althaïr',b:'Parfums de Marly',c:'Nicho',p:480000,est:1,no:['canela','cardamomo','vainilla','praliné'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'liquidbrun',n:'Liquid Brun',b:'French Avenue',c:'Árabe',p:65000,est:1,no:['canela','cardamomo','vainilla','praliné'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'invictus',n:'Invictus',b:'Paco Rabanne',c:'Diseñador',p:250000,est:1,no:['pomelo','notas marinas','laurel','ámbar gris'],f:'acuático',s:'verano',o:'día',d:7,pr:'alta'},
+{id:'hawasice',n:'Hawas Ice',b:'Rasasi',c:'Árabe',p:70600,no:['notas marinas','menta','manzana','ámbar gris'],f:'acuático',s:'verano',o:'día',d:8,pr:'alta'},
+{id:'salvoelixir',n:'Salvo Elixir',b:'Maison Alhambra',c:'Árabe',p:60000,est:1,no:['pomelo','canela','lavanda','regaliz'],f:'especiado',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'ofg',n:'Oud for Greatness',b:'Initio',c:'Nicho',p:700000,est:1,no:['azafrán','nuez moscada','lavanda','oud'],f:'amaderado',s:'invierno',o:'noche',d:10,pr:'alta'},
+{id:'badee',n:"Bade'e Al Oud for Glory",b:'Lattafa',c:'Árabe',p:75000,est:1,no:['azafrán','nuez moscada','lavanda','oud'],f:'amaderado',s:'invierno',o:'noche',d:10,pr:'alta'},
+{id:'erbapura',n:'Erba Pura',b:'Xerjoff',c:'Nicho',p:489000,no:['naranja','bergamota','frutas','vainilla'],f:'frutal',s:'todo',o:'todo',d:10,pr:'alta'},
+{id:'amberoudgold',n:'Amber Oud Gold Edition',b:'Al Haramain',c:'Árabe',p:80000,est:1,no:['bergamota','melón','piña','vainilla'],f:'frutal',s:'todo',o:'todo',d:10,pr:'alta'},
+{id:'tobaccovanille',n:'Tobacco Vanille',b:'Tom Ford',c:'Nicho',p:475000,est:1,no:['tabaco','vainilla','haba tonka','cacao'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'amberoudtobacco',n:'Amber Oud Tobacco Edition',b:'Al Haramain',c:'Árabe',p:80000,est:1,no:['tabaco','vainilla','clavo','cacao'],f:'gourmand',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'smw',n:'Silver Mountain Water',b:'Creed',c:'Nicho',p:600000,est:1,no:['bergamota','mandarina','té verde','grosella'],f:'fresco',s:'verano',o:'día',d:6,pr:'media'},
+{id:'cdnsillage',n:'Club de Nuit Sillage',b:'Armaf',c:'Árabe',p:70000,est:1,no:['bergamota','grosella','sándalo','almizcle'],f:'fresco',s:'verano',o:'día',d:7,pr:'media'},
+{id:'kirke',n:'Kirke',b:'Tiziana Terenzi',c:'Nicho',p:350000,est:1,no:['maracuyá','durazno','frambuesa','grosella'],f:'frutal',s:'verano',o:'todo',d:10,pr:'alta'},
+{id:'cpg',n:'Confidential Private Gold',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['maracuyá','durazno','frambuesa','pera'],f:'frutal',s:'verano',o:'todo',d:8,pr:'media'},
+{id:'sauvageedt',n:'Sauvage EDT',b:'Dior',c:'Diseñador',p:260000,no:['bergamota','pimienta','lavanda','ambroxan'],f:'fresco',s:'todo',o:'todo',d:7,pr:'alta'},
+{id:'sauvageedp',n:'Sauvage EDP',b:'Dior',c:'Diseñador',p:255000,no:['bergamota','lavanda','nuez moscada','vainilla'],f:'especiado',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'hommeintense',n:'Dior Homme Intense',b:'Dior',c:'Diseñador',p:450000,est:1,no:['lavanda','iris','pera','cedro'],f:'amaderado',s:'invierno',o:'noche',d:8,pr:'media'},
+{id:'hypnotic',n:'Hypnotic Poison',b:'Dior',c:'Diseñador',p:305000,no:['almendra','jazmín','vainilla','almizcle'],f:'gourmand',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'salvo',n:'Salvo',b:'Maison Alhambra',c:'Árabe',p:60000,est:1,no:['bergamota','pimienta','lavanda','ambroxan'],f:'fresco',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'salvointense',n:'Salvo Intense',b:'Maison Alhambra',c:'Árabe',p:65000,est:1,no:['bergamota','pimienta de Sichuan','lavanda','vainilla'],f:'especiado',s:'todo',o:'noche',d:9,pr:'alta'},
+{id:'darkdoor',n:'Dark Door Intense',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['bergamota','lavanda','iris','ámbar'],f:'amaderado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'sehr',n:'Sehr',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['almendra','vainilla','jazmín','almizcle'],f:'gourmand',s:'invierno',o:'noche',d:8,pr:'media'},
+{id:'lemale',n:'Le Male EDT',b:'Jean Paul Gaultier',c:'Diseñador',p:125800,no:['menta','lavanda','cardamomo','vainilla'],f:'dulce',s:'todo',o:'todo',d:7,pr:'media'},
+{id:'lemaleparfum',n:'Le Male Le Parfum',b:'Jean Paul Gaultier',c:'Diseñador',p:180000,est:1,no:['cardamomo','lavanda','iris','vainilla'],f:'especiado',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'scandalph',n:'Scandal pour Homme',b:'Jean Paul Gaultier',c:'Diseñador',p:200000,est:1,no:['mandarina','salvia','caramelo','haba tonka'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'glacier',n:'Glacier Pour Homme',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['menta','lavanda','cardamomo','vainilla'],f:'dulce',s:'todo',o:'todo',d:7,pr:'media'},
+{id:'glaciernoir',n:'Glacier Le Noir',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['cardamomo','lavanda','iris','vainilla'],f:'especiado',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'mandarinsky',n:'Odyssey Mandarin Sky',b:'Armaf',c:'Árabe',p:55000,est:1,no:['mandarina','naranja','caramelo','haba tonka'],f:'dulce',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'onemillion',n:'1 Million',b:'Paco Rabanne',c:'Diseñador',p:159900,no:['pomelo','menta','canela','cuero'],f:'especiado',s:'invierno',o:'noche',d:7,pr:'alta'},
+{id:'invictusvictory',n:'Invictus Victory',b:'Paco Rabanne',c:'Diseñador',p:280000,est:1,no:['pimienta rosa','lavanda','vainilla','haba tonka'],f:'dulce',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'ladymillion',n:'Lady Million',b:'Paco Rabanne',c:'Diseñador',p:210000,no:['frambuesa','neroli','jazmín','miel'],f:'dulce',s:'todo',o:'noche',d:8,pr:'alta'},
+{id:'olympea',n:'Olympéa',b:'Paco Rabanne',c:'Diseñador',p:195000,no:['mandarina','jazmín','vainilla salada','sándalo'],f:'dulce',s:'todo',o:'noche',d:8,pr:'media'},
+{id:'fakhargold',n:'Fakhar Gold',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['pomelo','canela','cuero','ámbar'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'victorioso',n:'Victorioso',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['pomelo','notas marinas','laurel','ámbar gris'],f:'acuático',s:'verano',o:'día',d:7,pr:'media'},
+{id:'najdia',n:'Najdia',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['pomelo','notas marinas','ámbar gris','madera'],f:'acuático',s:'verano',o:'día',d:8,pr:'alta'},
+{id:'victoriosovictory',n:'Victorioso Victory',b:'Maison Alhambra',c:'Árabe',p:60000,est:1,no:['pimienta rosa','lavanda','vainilla','haba tonka'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'fakharrose',n:'Fakhar Rose',b:'Lattafa',c:'Árabe',p:50000,est:1,no:['flores blancas','jazmín','miel','almizcle'],f:'dulce',s:'todo',o:'noche',d:8,pr:'alta'},
+{id:'lavitabella',n:'La Vita Bella Intensa',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['frambuesa','jazmín','miel','pachulí'],f:'dulce',s:'todo',o:'noche',d:8,pr:'alta'},
+{id:'olivia',n:'Olivia',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['mandarina','jazmín','jengibre','vainilla salada'],f:'dulce',s:'todo',o:'noche',d:8,pr:'media'},
+{id:'212men',n:'212 Men NYC',b:'Carolina Herrera',c:'Diseñador',p:150000,est:1,no:['bergamota','jengibre','incienso','sándalo'],f:'fresco',s:'todo',o:'día',d:6,pr:'media'},
+{id:'badboy',n:'Bad Boy',b:'Carolina Herrera',c:'Diseñador',p:230000,est:1,no:['pimienta negra','salvia','cacao','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:7,pr:'alta'},
+{id:'no2men',n:'No. 2 Men',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['bergamota','lavanda','jengibre','incienso'],f:'fresco',s:'todo',o:'día',d:7,pr:'media'},
+{id:'badlad',n:'Bad Lad Le Parfum',b:'Fragrance World',c:'Árabe',p:45000,est:1,no:['pimienta negra','salvia','cacao','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'badfemme',n:'B.A.D. Femme',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['almendra','café','tuberosa','cacao'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'eros',n:'Eros EDT',b:'Versace',c:'Diseñador',p:190000,est:1,no:['menta','manzana verde','haba tonka','vainilla'],f:'dulce',s:'todo',o:'noche',d:7,pr:'alta'},
+{id:'erosparfum',n:'Eros Parfum',b:'Versace',c:'Diseñador',p:250000,est:1,no:['menta','limón','cedro','pachulí'],f:'dulce',s:'invierno',o:'noche',d:9,pr:'alta'},
+{id:'erosflame',n:'Eros Flame',b:'Versace',c:'Diseñador',p:210000,est:1,no:['mandarina','pimienta negra','rosa','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'dylanblue',n:'Dylan Blue',b:'Versace',c:'Diseñador',p:180000,est:1,no:['bergamota','pomelo','ambroxan','incienso'],f:'fresco',s:'todo',o:'día',d:7,pr:'media'},
+{id:'versenciaoro',n:'Versencia Oro',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['menta','manzana verde','haba tonka','vainilla'],f:'dulce',s:'todo',o:'noche',d:7,pr:'alta'},
+{id:'qaeduntamed',n:'Qaed Al Fursan Untamed',b:'Lattafa',c:'Árabe',p:45000,est:1,no:['especias','caramelo','ámbar','haba tonka'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'bluesapphire',n:'Blue Sapphire',b:'Lattafa',c:'Árabe',p:50000,est:1,no:['manzana','menta','limón','cedro'],f:'dulce',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'versenciarouge',n:'Versencia Rouge',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['mandarina','pimienta','rosa','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'alta'},
+{id:'blueiconic',n:'Club de Nuit Blue Iconic',b:'Armaf',c:'Árabe',p:70000,est:1,no:['bergamota','pomelo','ambroxan','incienso'],f:'fresco',s:'todo',o:'día',d:8,pr:'alta'},
+{id:'sumouplatinum',n:'Sumou Platinum',b:'Lattafa',c:'Árabe',p:50000,est:1,no:['bergamota','pomelo','ambroxan','almizcle'],f:'fresco',s:'todo',o:'día',d:8,pr:'media'},
+{id:'cocomademoiselle',n:'Coco Mademoiselle',b:'Chanel',c:'Diseñador',p:330000,est:1,no:['naranja','rosa','pachulí','almizcle'],f:'floral',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'chancetendre',n:'Chance Eau Tendre',b:'Chanel',c:'Diseñador',p:300000,est:1,no:['pomelo','membrillo','jazmín','almizcle'],f:'floral',s:'verano',o:'día',d:6,pr:'media'},
+{id:'allurehs',n:'Allure Homme Sport',b:'Chanel',c:'Diseñador',p:288300,no:['mandarina','cedro','almizcle blanco','haba tonka'],f:'fresco',s:'verano',o:'día',d:6,pr:'media'},
+{id:'egoisteplat',n:'Platinum Égoïste',b:'Chanel',c:'Diseñador',p:280000,est:1,no:['lavanda','romero','salvia','musgo'],f:'fresco',s:'todo',o:'día',d:6,pr:'media'},
+{id:'comomoiselle',n:'Como Moiselle',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['naranja','rosa','pachulí','almizcle'],f:'floral',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'cdnwoman',n:'Club de Nuit Woman',b:'Armaf',c:'Árabe',p:60000,est:1,no:['naranja','bergamota','rosa','pachulí'],f:'floral',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'tenderina',n:'Chants Tenderina',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['pomelo','membrillo','jazmín','almizcle'],f:'floral',s:'verano',o:'día',d:6,pr:'media'},
+{id:'alpinesport',n:'Alpine Homme Sport',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['mandarina','cedro','almizcle blanco','pimienta'],f:'fresco',s:'verano',o:'día',d:5,pr:'baja'},
+{id:'legesi',n:'Legesi',b:'Armaf',c:'Árabe',p:50000,est:1,no:['lavanda','romero','salvia','sándalo'],f:'fresco',s:'todo',o:'día',d:8,pr:'media'},
+{id:'adgprofumo',n:'Acqua di Giò Profumo',b:'Giorgio Armani',c:'Diseñador',p:400000,est:1,no:['bergamota','notas marinas','incienso','pachulí'],f:'acuático',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'myway',n:'My Way',b:'Giorgio Armani',c:'Diseñador',p:343200,no:['bergamota','azahar','tuberosa','vainilla'],f:'floral',s:'todo',o:'día',d:7,pr:'media'},
+{id:'jorgedi',n:'Jorge Di Profumo',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['bergamota','notas marinas','incienso','pachulí'],f:'acuático',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'lavoie',n:'La Voie',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['bergamota','azahar','tuberosa','vainilla'],f:'floral',s:'todo',o:'día',d:7,pr:'media'},
+{id:'urway',n:'Ur Way',b:'Fragrance World',c:'Árabe',p:45000,est:1,no:['bergamota','azahar','jazmín','vainilla'],f:'floral',s:'todo',o:'día',d:7,pr:'media'},
+{id:'libre',n:'Libre',b:'Yves Saint Laurent',c:'Diseñador',p:330000,est:1,no:['lavanda','azahar','vainilla','almizcle'],f:'floral',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'lanuit',n:"La Nuit de L'Homme",b:'Yves Saint Laurent',c:'Diseñador',p:260000,est:1,no:['cardamomo','lavanda','cedro','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:5,pr:'media'},
+{id:'myslf',n:'MYSLF',b:'Yves Saint Laurent',c:'Diseñador',p:300000,est:1,no:['bergamota','azahar','pachulí','madera'],f:'amaderado',s:'todo',o:'todo',d:7,pr:'media'},
+{id:'libbra',n:'Libbra Leoine',b:'Maison Alhambra',c:'Árabe',p:55000,est:1,no:['lavanda','azahar','vainilla','almizcle'],f:'floral',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'caprice',n:'Al Nashama Caprice',b:'Lattafa',c:'Árabe',p:60000,est:1,no:['cardamomo','lavanda','cedro','haba tonka'],f:'especiado',s:'invierno',o:'noche',d:8,pr:'media'},
+{id:'yourtouch',n:'Your Touch',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['cardamomo','lavanda','madera','vainilla'],f:'especiado',s:'invierno',o:'noche',d:7,pr:'media'},
+{id:'dubainights',n:'Dubai Nights Midnight',b:'Armaf',c:'Árabe',p:60000,est:1,no:['bergamota','azahar','pachulí','madera'],f:'amaderado',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'mindset',n:'Mindset',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['bergamota','azahar','madera','almizcle'],f:'amaderado',s:'todo',o:'todo',d:7,pr:'media'},
+{id:'yeahman',n:'Yeah! Man',b:'Maison Alhambra',c:'Árabe',p:50000,est:1,no:['manzana','jengibre','salvia','ámbar'],f:'fresco',s:'todo',o:'todo',d:8,pr:'alta'},
+{id:'anarouge',n:'Ana Abiyedh Rouge',b:'Lattafa',c:'Árabe',p:45000,est:1,no:['pera','caramelo','ámbar gris','almizcle'],f:'ambarado',s:'todo',o:'noche',d:8,pr:'alta'},
+{id:'eclaire',n:'Eclaire',b:'Lattafa',c:'Árabe',p:55000,est:1,no:['caramelo','leche','miel','vainilla'],f:'gourmand',s:'invierno',o:'todo',d:8,pr:'alta'},
+{id:'biancolatte',n:'Bianco Latte',b:'Giardini di Toscana',c:'Nicho',p:350000,est:1,no:['caramelo','leche','miel','vainilla'],f:'gourmand',s:'invierno',o:'todo',d:8,pr:'media'},
+{id:'nebras',n:'Nebras',b:'Lattafa',c:'Árabe',p:50000,est:1,no:['mandarina','cacao','vainilla','almizcle'],f:'gourmand',s:'invierno',o:'todo',d:9,pr:'alta'},
+{id:'eilish',n:'Eilish',b:'Billie Eilish',c:'Diseñador',p:120000,est:1,no:['mandarina','cacao','vainilla','almizcle'],f:'gourmand',s:'invierno',o:'todo',d:7,pr:'media'},
+{id:'hayaati',n:'Hayaati',b:'Lattafa',c:'Árabe',p:40000,est:1,no:['pomelo','notas marinas','ámbar gris','madera'],f:'acuático',s:'verano',o:'día',d:9,pr:'alta'},
+{id:'fahad',n:'Fahad',b:'Lattafa',c:'Árabe',p:45000,est:1,no:['bergamota','azahar','madera','almizcle'],f:'amaderado',s:'todo',o:'todo',d:7,pr:'media'},
+{id:"bossabsolu",n:"Boss Bottled Absolu",b:"Hugo Boss",c:"Diseñador",p:230000,est:1,no:["incienso", "cuero", "pachulí", "mirra"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"mostwanted",n:"The Most Wanted Parfum",b:"Azzaro",c:"Diseñador",p:220000,est:1,no:["jengibre", "cacao", "vainilla", "madera"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"angelsparadis",n:"Angels' Share Paradis",b:"Kilian",c:"Nicho",p:550000,est:1,no:["coñac", "frambuesa", "caramelo", "roble"],f:"gourmand",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"kayaliapple",n:"Eden Juicy Apple 01",b:"Kayali",c:"Nicho",p:260000,est:1,no:["manzana", "lichi", "rosa", "vainilla"],f:"frutal",s:"todo",o:"día",d:7,pr:"media"},
+{id:"yelixir",n:"Y Elixir",b:"Yves Saint Laurent",c:"Diseñador",p:330000,est:1,no:["lavanda", "incienso", "geranio", "oud"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"borninroma",n:"Born in Roma Donna",b:"Valentino",c:"Diseñador",p:300000,est:1,no:["jazmín", "vainilla", "cashmeran", "pera"],f:"dulce",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"marshmallow81",n:"Yum Boujee Marshmallow 81",b:"Kayali",c:"Nicho",p:260000,est:1,no:["frutilla", "azahar", "vainilla", "caramelo"],f:"gourmand",s:"todo",o:"todo",d:7,pr:"media"},
+{id:"aliengoddess",n:"Alien Goddess",b:"Mugler",c:"Diseñador",p:280000,est:1,no:["coco", "jazmín", "vainilla", "bergamota"],f:"dulce",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"goddess",n:"Goddess",b:"Burberry",c:"Diseñador",p:280000,est:1,no:["vainilla", "lavanda", "cacao", "jengibre"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"grischarnel",n:"Gris Charnel",b:"BDK Parfums",c:"Nicho",p:420000,est:1,no:["higo", "té negro", "cardamomo", "iris"],f:"amaderado",s:"todo",o:"todo",d:7,pr:"media"},
+{id:"towncountry",n:"Town & Country",b:"Clive Christian",c:"Nicho",p:700000,est:1,no:["salvia", "ámbar gris", "sándalo", "enebro"],f:"fresco",s:"todo",o:"día",d:7,pr:"media"},
+{id:"godoffire",n:"777 God of Fire",b:"Stéphane Humbert Lucas",c:"Nicho",p:900000,est:1,no:["mango", "limón", "jengibre", "jazmín"],f:"frutal",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"oudsatinmood",n:"Oud Satin Mood",b:"Maison Francis Kurkdjian",c:"Nicho",p:750000,est:1,no:["rosa", "oud", "vainilla", "benjuí"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"rosesvanille",n:"Roses Vanille",b:"Mancera",c:"Nicho",p:280000,est:1,no:["rosa", "vainilla", "limón", "almizcle"],f:"dulce",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"cocovanille",n:"Coco Vanille",b:"Mancera",c:"Nicho",p:280000,est:1,no:["coco", "ylang ylang", "jazmín", "vainilla"],f:"dulce",s:"verano",o:"todo",d:9,pr:"alta"},
+{id:"ombreleather",n:"Ombré Leather",b:"Tom Ford",c:"Nicho",p:400000,est:1,no:["cuero", "cardamomo", "jazmín", "pachulí"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"codeprofumo",n:"Armani Code Profumo",b:"Giorgio Armani",c:"Diseñador",p:260000,est:1,no:["cardamomo", "ámbar", "haba tonka", "cuero"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"tygar",n:"Le Gemme Tygar",b:"Bvlgari",c:"Nicho",p:450000,est:1,no:["pomelo", "ambroxan", "madera", "jengibre"],f:"cítrico",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"rougemalachite",n:"Armani Privé Rouge Malachite",b:"Giorgio Armani",c:"Nicho",p:450000,est:1,no:["tuberosa", "jazmín", "azahar", "almizcle"],f:"floral",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"rosedarabie",n:"Armani Privé Rose d'Arabie",b:"Giorgio Armani",c:"Nicho",p:450000,est:1,no:["rosa", "oud", "pachulí", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"theone",n:"The One for Men EDP",b:"Dolce & Gabbana",c:"Diseñador",p:200000,est:1,no:["tabaco", "cardamomo", "ámbar", "cedro"],f:"especiado",s:"invierno",o:"noche",d:7,pr:"media"},
+{id:"sedley",n:"Sedley",b:"Parfums de Marly",c:"Nicho",p:480000,est:1,no:["menta", "bergamota", "lavanda", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"paragon",n:"Paragon",b:"Initio",c:"Nicho",p:650000,est:1,no:["lavanda", "cuero", "sándalo", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"profondo",n:"Acqua di Giò Profondo",b:"Giorgio Armani",c:"Diseñador",p:300000,est:1,no:["bergamota", "notas marinas", "lavanda", "ámbar"],f:"acuático",s:"verano",o:"día",d:7,pr:"media"},
+{id:"greenley",n:"Greenley",b:"Parfums de Marly",c:"Nicho",p:480000,est:1,no:["manzana verde", "bergamota", "cedro", "almizcle"],f:"fresco",s:"todo",o:"día",d:7,pr:"media"},
+{id:"grandsoir",n:"Grand Soir",b:"Maison Francis Kurkdjian",c:"Nicho",p:650000,est:1,no:["ámbar", "benjuí", "vainilla", "haba tonka"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"lebeaupg",n:"Le Beau Paradise Garden",b:"Jean Paul Gaultier",c:"Diseñador",p:230000,est:1,no:["notas verdes", "coco", "higo", "sándalo"],f:"fresco",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"siintense",n:"Sì Intense",b:"Giorgio Armani",c:"Diseñador",p:300000,est:1,no:["grosella negra", "rosa", "pachulí", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"lucky",n:"1 Million Lucky",b:"Paco Rabanne",c:"Diseñador",p:179000,no:["avellana", "ciruela", "miel", "cedro"],f:"dulce",s:"invierno",o:"todo",d:7,pr:"media"},
+{id:"asadelixir",n:"Asad Elixir",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["azafrán", "tabaco", "vainilla", "incienso"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"asadbourbon",n:"Asad Bourbon",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["lavanda", "cacao", "vainilla", "ámbar"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"fireonice",n:"Fire On Ice",b:"Lattafa",c:"Árabe",p:60000,est:1,no:["coñac", "frambuesa", "caramelo", "roble"],f:"gourmand",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"sublime",n:"Bade'e Al Oud Sublime",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["manzana", "lichi", "rosa", "vainilla"],f:"frutal",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"fakharplat",n:"Fakhar Platinum",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["lavanda", "incienso", "guayaba", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"yaramoi",n:"Yara Moi",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["jazmín", "vainilla", "cashmeran", "pera"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"yaraelixir",n:"Yara Elixir",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["frutilla", "azahar", "vainilla", "caramelo"],f:"gourmand",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"yaratous",n:"Yara Tous",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["coco", "jazmín", "vainilla", "mango"],f:"dulce",s:"verano",o:"todo",d:8,pr:"alta"},
+{id:"anaabiyedh",n:"Ana Abiyedh",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["naranja", "bergamota", "vainilla", "almizcle"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"angham",n:"Angham",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["vainilla", "lavanda", "cacao", "jengibre"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"mohra",n:"Mohra Silky Rose",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["rosa", "lichi", "almizcle", "vainilla"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"ramzsilver",n:"Ramz Silver",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["pera", "lavanda", "menta", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"hisconfession",n:"His Confession",b:"Lattafa",c:"Árabe",p:60000,est:1,no:["lavanda", "iris", "cedro", "canela"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"liamgrey",n:"Liam Grey",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["higo", "té negro", "cardamomo", "iris"],f:"amaderado",s:"todo",o:"todo",d:8,pr:"media"},
+{id:"emeer",n:"Emeer",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["salvia", "ámbar gris", "sándalo", "enebro"],f:"fresco",s:"todo",o:"día",d:8,pr:"media"},
+{id:"opulentdubai",n:"Opulent Dubai",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["mango", "limón", "jengibre", "jazmín"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"ravenow",n:"Rave Now",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["piña", "bergamota", "grosella", "abedul"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"raghba",n:"Raghba",b:"Lattafa",c:"Árabe",p:35000,est:1,no:["vainilla", "ámbar", "incienso", "almizcle"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"sheikhluxe",n:"Sheikh Al Shuyukh Luxe",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["oud", "madera", "ámbar", "almizcle"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"oudmood",n:"Oud Mood",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["rosa", "oud", "caramelo", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"ajwad",n:"Ajwad",b:"Lattafa",c:"Árabe",p:40000,est:1,no:["rosa", "vainilla", "frutas", "jazmín"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"qaed",n:"Qaed Al Fursan",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["piña", "azafrán", "abeto", "cedro"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"qaedunlimited",n:"Qaed Al Fursan Unlimited",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["coco", "ylang ylang", "jazmín", "vainilla"],f:"dulce",s:"verano",o:"todo",d:8,pr:"media"},
+{id:"velvetoud",n:"Velvet Oud",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["cuero", "oud", "especias", "vainilla"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"hayaatigold",n:"Hayaati Gold Elixir",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["canela", "cardamomo", "ámbar", "haba tonka"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"alqiam",n:"Al Qiam Silver",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["pomelo", "ambroxan", "madera", "jengibre"],f:"cítrico",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"afaq",n:"Afaq",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["tuberosa", "jazmín", "azahar", "almizcle"],f:"floral",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"velvetrose",n:"Velvet Rose",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["rosa", "oud", "pachulí", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"qasaed",n:"Qasaed Al Sultan",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["tabaco", "cardamomo", "ámbar", "cedro"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"ansaamsilver",n:"Ansaam Silver",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["jengibre", "cardamomo", "caramelo", "madera"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"maahir",n:"Maahir Legacy",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["menta", "bergamota", "lavanda", "almizcle"],f:"fresco",s:"verano",o:"día",d:8,pr:"media"},
+{id:"vintageradio",n:"Pride Vintage Radio",b:"Lattafa",c:"Árabe",p:60000,est:1,no:["lavanda", "cuero", "sándalo", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"liamblue",n:"Liam Blue Shine",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["bergamota", "notas marinas", "lavanda", "ámbar"],f:"acuático",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"sherif",n:"Sherif",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["manzana verde", "bergamota", "cedro", "almizcle"],f:"fresco",s:"todo",o:"día",d:8,pr:"media"},
+{id:"eternaloud",n:"Eternal Oud",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["ámbar", "benjuí", "oud", "vainilla"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"najdiaintense",n:"Najdia Intense",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["notas verdes", "coco", "higo", "sándalo"],f:"fresco",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"dukhan",n:"Khamrah Dukhan",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["tabaco", "humo", "resinas", "canela"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"pistache",n:"Eclaire Pistache",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["pistacho", "caramelo", "leche", "vainilla"],f:"gourmand",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"banoffi",n:"Eclaire Banoffi",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["banana", "caramelo", "galleta", "vainilla"],f:"gourmand",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"emaan",n:"Emaan",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["bergamota", "azahar", "jazmín", "almizcle"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"tharwah",n:"Pride Tharwah Gold",b:"Lattafa",c:"Árabe",p:50000,est:1,no:["grosella negra", "rosa", "pachulí", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"ishqsilver",n:"Ishq Al Shuyukh Silver",b:"Lattafa",c:"Árabe",p:45000,est:1,no:["avellana", "ciruela", "miel", "madera"],f:"dulce",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"millesime",n:"Millésime Impérial",b:"Creed",c:"Nicho",p:600000,est:1,no:["sal marina", "limón", "melón", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"git",n:"Green Irish Tweed",b:"Creed",c:"Nicho",p:600000,est:1,no:["hierbas verdes", "violeta", "iris", "sándalo"],f:"fresco",s:"todo",o:"día",d:7,pr:"media"},
+{id:"noirdenoir",n:"Noir de Noir",b:"Tom Ford",c:"Nicho",p:500000,est:1,no:["rosa", "trufa", "oud", "pachulí"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"absoluaventus",n:"Absolu Aventus",b:"Creed",c:"Nicho",p:750000,est:1,no:["piña", "pimienta rosa", "abedul", "almizcle"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"noirextreme",n:"Noir Extreme",b:"Tom Ford",c:"Nicho",p:350000,est:1,no:["cardamomo", "nuez moscada", "kulfi", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"sicily",n:"Sicily",b:"Mancera",c:"Nicho",p:280000,est:1,no:["limón", "naranja", "bergamota", "almizcle"],f:"cítrico",s:"verano",o:"día",d:7,pr:"media"},
+{id:"invictusplat",n:"Invictus Platinum",b:"Paco Rabanne",c:"Diseñador",p:230000,est:1,no:["menta", "pomelo", "absenta", "pachulí"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"pegasus",n:"Pegasus",b:"Parfums de Marly",c:"Nicho",p:480000,est:1,no:["almendra", "heliotropo", "lavanda", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"badboyextreme",n:"Bad Boy Extreme",b:"Carolina Herrera",c:"Diseñador",p:260000,est:1,no:["cacao", "haba tonka", "pimienta", "ámbar"],f:"gourmand",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"scandalleparfum",n:"Scandal pour Homme Le Parfum",b:"Jean Paul Gaultier",c:"Diseñador",p:230000,est:1,no:["geranio", "haba tonka", "sándalo", "mandarina"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"ombrenomade",n:"Ombre Nomade",b:"Louis Vuitton",c:"Nicho",p:1800000,est:1,no:["oud", "rosa", "frambuesa", "incienso"],f:"amaderado",s:"invierno",o:"noche",d:10,pr:"alta"},
+{id:"scandalabsolu",n:"Scandal pour Homme Absolu",b:"Jean Paul Gaultier",c:"Diseñador",p:240000,est:1,no:["mandarina", "canela", "ciruela", "haba tonka"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"lightbluewomen",n:"Light Blue",b:"Dolce & Gabbana",c:"Diseñador",p:200000,est:1,no:["limón", "manzana", "jazmín", "cedro"],f:"cítrico",s:"verano",o:"día",d:5,pr:"media"},
+{id:"terre",n:"Terre d'Hermès",b:"Hermès",c:"Diseñador",p:250000,est:1,no:["naranja", "pomelo", "vetiver", "pimienta"],f:"amaderado",s:"todo",o:"día",d:7,pr:"media"},
+{id:"milestone",n:"Club de Nuit Milestone",b:"Armaf",c:"Árabe",p:60000,est:1,no:["sal marina", "frutos rojos", "sándalo", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"urbanelixir",n:"Club de Nuit Urban Man Elixir",b:"Armaf",c:"Árabe",p:65000,est:1,no:["bergamota", "pimienta", "lavanda", "ambroxan"],f:"fresco",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"tresnuit",n:"Tres Nuit",b:"Armaf",c:"Árabe",p:45000,est:1,no:["limón", "violeta", "iris", "sándalo"],f:"fresco",s:"todo",o:"día",d:6,pr:"media"},
+{id:"cdnintensew",n:"Club de Nuit Intense",b:"Armaf",c:"Árabe",p:60000,est:1,no:["rosa", "pachulí", "vainilla", "almizcle"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"precieux",n:"Club de Nuit Precieux I",b:"Armaf",c:"Árabe",p:150000,est:1,no:["piña", "pimienta rosa", "abedul", "almizcle"],f:"frutal amaderado",s:"todo",o:"día",d:9,pr:"alta"},
+{id:"odysseyhomme",n:"Odyssey Homme",b:"Armaf",c:"Árabe",p:45000,est:1,no:["cardamomo", "nuez moscada", "vainilla", "ámbar"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"odysseymega",n:"Odyssey Mega",b:"Armaf",c:"Árabe",p:45000,est:1,no:["manzana", "jengibre", "salvia", "ámbar"],f:"fresco",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"whiteimperiale",n:"Club de Nuit White Imperiale",b:"Armaf",c:"Árabe",p:65000,est:1,no:["lichi", "ruibarbo", "rosa", "almizcle"],f:"floral",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"limoni",n:"Odyssey Limoni Fresh",b:"Armaf",c:"Árabe",p:40000,est:1,no:["limón", "naranja", "bergamota", "almizcle"],f:"cítrico",s:"verano",o:"día",d:6,pr:"media"},
+{id:"odysseyaqua",n:"Odyssey Aqua",b:"Armaf",c:"Árabe",p:45000,est:1,no:["menta", "pomelo", "notas marinas", "pachulí"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"craze",n:"Craze",b:"Armaf",c:"Árabe",p:40000,est:1,no:["almendra", "heliotropo", "lavanda", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"ventana",n:"Ventana Pour Homme",b:"Armaf",c:"Árabe",p:45000,est:1,no:["bergamota", "pimienta", "lavanda", "ambroxan"],f:"fresco",s:"todo",o:"todo",d:7,pr:"media"},
+{id:"cdnman",n:"Club de Nuit Man",b:"Armaf",c:"Árabe",p:55000,est:1,no:["pomelo", "canela", "cuero", "ámbar"],f:"especiado",s:"invierno",o:"noche",d:7,pr:"media"},
+{id:"dubaichocolat",n:"Odyssey Dubai Chocolat",b:"Armaf",c:"Árabe",p:40000,est:1,no:["cacao", "haba tonka", "pimienta", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"mandarinskyelixir",n:"Odyssey Mandarin Sky Elixir",b:"Armaf",c:"Árabe",p:60000,est:1,no:["mandarina", "geranio", "haba tonka", "sándalo"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"armafoud",n:"Armaf Oud",b:"Armaf",c:"Árabe",p:70000,est:1,no:["oud", "rosa", "frambuesa", "incienso"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"king",n:"King",b:"Armaf",c:"Árabe",p:65000,est:1,no:["mandarina", "canela", "ciruela", "haba tonka"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"tagher",n:"Tag-Her",b:"Armaf",c:"Árabe",p:35000,est:1,no:["limón", "manzana", "jazmín", "cedro"],f:"cítrico",s:"verano",o:"día",d:6,pr:"media"},
+{id:"dunescape",n:"Dunescape",b:"Armaf",c:"Árabe",p:60000,est:1,no:["pomelo", "enebro", "romero", "almizcle"],f:"cítrico",s:"verano",o:"día",d:7,pr:"media"},
+{id:"lionheart",n:"Club de Nuit Lionheart Man",b:"Armaf",c:"Árabe",p:60000,est:1,no:["lavanda", "menta", "vainilla", "tabaco"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"derbyblanche",n:"Derby Club House Blanche",b:"Armaf",c:"Árabe",p:60000,est:1,no:["bergamota", "té verde", "grosella", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"belmont",n:"Derby Club House Belmont",b:"Armaf",c:"Árabe",p:60000,est:1,no:["naranja", "pomelo", "vetiver", "pimienta"],f:"amaderado",s:"todo",o:"día",d:7,pr:"media"},
+{id:"hunterintense",n:"Hunter Intense",b:"Armaf",c:"Árabe",p:40000,est:1,no:["pomelo", "notas marinas", "laurel", "ámbar gris"],f:"acuático",s:"verano",o:"día",d:7,pr:"media"},
+{id:"futura",n:"Futura La Homme",b:"Armaf",c:"Árabe",p:60000,est:1,no:["lavanda", "iris", "pera", "cedro"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"odysseymarsh",n:"Odyssey Marshmallow",b:"Armaf",c:"Árabe",p:45000,est:1,no:["frutilla", "malvavisco", "vainilla", "caramelo"],f:"gourmand",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"missattitude",n:"Miss Armaf Attitude",b:"Armaf",c:"Árabe",p:40000,est:1,no:["almendra", "jazmín", "tuberosa", "cacao"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"odysseyaoud",n:"Odyssey Aoud",b:"Armaf",c:"Árabe",p:45000,est:1,no:["azafrán", "nuez moscada", "lavanda", "oud"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"pridefemrouge",n:"The Pride of Armaf Rouge",b:"Armaf",c:"Árabe",p:45000,est:1,no:["azafrán", "jazmín", "ámbar gris", "cedro"],f:"ambarado",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"interlude",n:"Interlude Man",b:"Amouage",c:"Nicho",p:900000,est:1,no:["incienso", "orégano", "opopónaco", "oud"],f:"ambarado",s:"invierno",o:"noche",d:10,pr:"alta"},
+{id:"pologreen",n:"Polo Green",b:"Ralph Lauren",c:"Diseñador",p:180000,est:1,no:["pino", "albahaca", "cuero", "musgo"],f:"amaderado",s:"invierno",o:"día",d:7,pr:"alta"},
+{id:"apex",n:"Apex",b:"Roja Parfums",c:"Nicho",p:1500000,est:1,no:["piña", "bergamota", "vainilla", "pachulí"],f:"frutal amaderado",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"pacificchill",n:"Pacific Chill",b:"Louis Vuitton",c:"Nicho",p:1500000,est:1,no:["limón", "menta", "zanahoria", "almizcle"],f:"cítrico",s:"verano",o:"día",d:6,pr:"media"},
+{id:"tuxedo",n:"Tuxedo",b:"Yves Saint Laurent",c:"Nicho",p:450000,est:1,no:["pachulí", "vainilla", "pimienta", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"valaya",n:"Valaya",b:"Parfums de Marly",c:"Nicho",p:520000,est:1,no:["aldehídos", "azahar", "almizcle blanco", "vainilla"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"nuittresor",n:"La Nuit Trésor",b:"Lancôme",c:"Diseñador",p:250000,est:1,no:["rosa", "praliné", "vainilla", "pachulí"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"bluetalisman",n:"Blue Talisman",b:"Ex Nihilo",c:"Nicho",p:650000,est:1,no:["pera", "bergamota", "ambroxan", "almizcle"],f:"frutal",s:"todo",o:"día",d:8,pr:"media"},
+{id:"encelade",n:"Encelade",b:"Marc-Antoine Barrois",c:"Nicho",p:600000,est:1,no:["notas verdes", "cuero", "iris", "pimienta"],f:"amaderado",s:"todo",o:"todo",d:8,pr:"media"},
+{id:"supsilver",n:"Supremacy Silver",b:"Afnan",c:"Árabe",p:50000,est:1,no:["piña", "bergamota", "abedul", "almizcle"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"turathiblue",n:"Turathi Blue",b:"Afnan",c:"Árabe",p:65000,est:1,no:["pomelo", "ambroxan", "madera", "jengibre"],f:"cítrico",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"rarecarbon",n:"Rare Carbon",b:"Afnan",c:"Árabe",p:55000,est:1,no:["cuero", "cardamomo", "pachulí", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"modestune",n:"Modest Pour Homme Une",b:"Afnan",c:"Árabe",p:50000,est:1,no:["bergamota", "pimienta", "lavanda", "ambroxan"],f:"fresco",s:"todo",o:"todo",d:7,pr:"media"},
+{id:"ninepmelixir",n:"9pm Elixir",b:"Afnan",c:"Árabe",p:65000,est:1,no:["lavanda", "canela", "vainilla", "haba tonka"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"nineamdive",n:"9am Dive",b:"Afnan",c:"Árabe",p:50000,est:1,no:["limón", "menta", "incienso", "cedro"],f:"fresco",s:"todo",o:"día",d:7,pr:"media"},
+{id:"supheaven",n:"Supremacy in Heaven",b:"Afnan",c:"Árabe",p:55000,est:1,no:["bergamota", "grosella", "té verde", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"ninepmrebel",n:"9pm Rebel",b:"Afnan",c:"Árabe",p:55000,est:1,no:["piña", "manzana verde", "caramelo", "almizcle"],f:"frutal",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"supoud",n:"Supremacy in Oud",b:"Afnan",c:"Árabe",p:65000,est:1,no:["azafrán", "nuez moscada", "oud", "pachulí"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"supincense",n:"Supremacy Incense",b:"Afnan",c:"Árabe",p:50000,est:1,no:["incienso", "orégano", "ámbar", "oud"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"highness3",n:"Highness III Green",b:"Afnan",c:"Árabe",p:70000,est:1,no:["pino", "albahaca", "cuero", "musgo"],f:"amaderado",s:"invierno",o:"día",d:8,pr:"alta"},
+{id:"highnessx",n:"Highness X",b:"Afnan",c:"Árabe",p:70000,est:1,no:["piña", "bergamota", "vainilla", "pachulí"],f:"frutal amaderado",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"rarereef",n:"Rare Reef",b:"Afnan",c:"Árabe",p:55000,est:1,no:["limón", "menta", "notas verdes", "almizcle"],f:"cítrico",s:"verano",o:"día",d:6,pr:"media"},
+{id:"turathibrown",n:"Turathi Brown",b:"Afnan",c:"Árabe",p:65000,est:1,no:["pachulí", "vainilla", "especias", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"historicsahara",n:"Historic Sahara",b:"Afnan",c:"Árabe",p:60000,est:1,no:["canela", "cardamomo", "vainilla", "praliné"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"souvenirfloral",n:"Souvenir Floral Bouquet",b:"Afnan",c:"Árabe",p:50000,est:1,no:["lichi", "rosa", "peonía", "almizcle"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"mystique",n:"Mystique Bouquet",b:"Afnan",c:"Árabe",p:55000,est:1,no:["aldehídos", "azahar", "almizcle blanco", "vainilla"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"suppurple",n:"Supremacy Purple",b:"Afnan",c:"Árabe",p:55000,est:1,no:["naranja", "bergamota", "frutas", "vainilla"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"provokewhite",n:"Provoke White",b:"Afnan",c:"Árabe",p:45000,est:1,no:["bergamota", "grosella", "té", "almizcle"],f:"fresco",s:"verano",o:"día",d:6,pr:"media"},
+{id:"modestdeux",n:"Modest Pour Femme Deux",b:"Afnan",c:"Árabe",p:45000,est:1,no:["rosa", "praliné", "vainilla", "pachulí"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"turathielectric",n:"Turathi Electric",b:"Afnan",c:"Árabe",p:65000,est:1,no:["pera", "bergamota", "ambroxan", "almizcle"],f:"frutal",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"portrait",n:"Portrait Abstract",b:"Afnan",c:"Árabe",p:60000,est:1,no:["notas verdes", "cuero", "iris", "pimienta"],f:"amaderado",s:"todo",o:"todo",d:8,pr:"media"},
+{id:"herod",n:"Herod",b:"Parfums de Marly",c:"Nicho",p:500000,est:1,no:["tabaco", "canela", "vainilla", "pimienta"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"guidance",n:"Guidance",b:"Amouage",c:"Nicho",p:1000000,est:1,no:["pera", "avellana", "incienso", "vainilla"],f:"ambarado",s:"invierno",o:"noche",d:10,pr:"alta"},
+{id:"neroliportofino",n:"Neroli Portofino",b:"Tom Ford",c:"Nicho",p:450000,est:1,no:["neroli", "limón", "bergamota", "ámbar"],f:"cítrico",s:"verano",o:"día",d:5,pr:"media"},
+{id:"leatheroud",n:"Leather Oud",b:"Dior",c:"Nicho",p:900000,est:1,no:["cuero", "oud", "clavo", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"gentleman",n:"Gentleman EDP",b:"Givenchy",c:"Diseñador",p:230000,est:1,no:["pimienta negra", "lavanda", "iris", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"blackorchid",n:"Black Orchid",b:"Tom Ford",c:"Nicho",p:350000,est:1,no:["trufa", "orquídea negra", "pachulí", "vainilla"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"fahrenheit",n:"Fahrenheit",b:"Dior",c:"Diseñador",p:217200,no:["violeta", "cuero", "nuez moscada", "vetiver"],f:"amaderado",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"opera",n:"Opera",b:"Xerjoff",c:"Nicho",p:600000,est:1,no:["lavanda", "especias", "tabaco", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"invictuslegend",n:"Invictus Legend",b:"Paco Rabanne",c:"Diseñador",p:230000,est:1,no:["notas marinas", "pimienta rosa", "ámbar", "madera"],f:"acuático",s:"todo",o:"noche",d:7,pr:"media"},
+{id:"aqva",n:"Aqva Pour Homme",b:"Bvlgari",c:"Diseñador",p:200000,est:1,no:["naranja", "notas marinas", "algas", "madera"],f:"acuático",s:"verano",o:"día",d:6,pr:"media"},
+{id:"lebeauleparfum",n:"Le Beau Le Parfum",b:"Jean Paul Gaultier",c:"Diseñador",p:186300,no:["piña", "iris", "coco", "haba tonka"],f:"dulce",s:"todo",o:"noche",d:9,pr:"alta"},
+{id:"labelle",n:"La Belle",b:"Jean Paul Gaultier",c:"Diseñador",p:230000,est:1,no:["pera", "bergamota", "vainilla", "haba tonka"],f:"gourmand",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"dgk",n:"K",b:"Dolce & Gabbana",c:"Diseñador",p:180000,est:1,no:["naranja", "enebro", "salvia", "cedro"],f:"fresco",s:"todo",o:"día",d:6,pr:"media"},
+{id:"gggb",n:"Good Girl Gone Bad",b:"Kilian",c:"Nicho",p:450000,est:1,no:["jazmín", "tuberosa", "rosa", "ámbar"],f:"floral",s:"todo",o:"noche",d:8,pr:"media"},
+{id:"oudmaracuja",n:"Oud Maracuja",b:"Maison Crivelli",c:"Nicho",p:500000,est:1,no:["maracuyá", "oud", "cuero", "azafrán"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"euphoria",n:"Euphoria",b:"Calvin Klein",c:"Diseñador",p:150000,est:1,no:["granada", "orquídea", "ámbar", "almizcle"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"linterdit",n:"L'Interdit",b:"Givenchy",c:"Diseñador",p:250000,est:1,no:["tuberosa", "jazmín", "vainilla", "pachulí"],f:"floral",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"hercules",n:"Hercules",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["tabaco", "canela", "vainilla", "pimienta"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"kismetangel",n:"Kismet Angel",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["coñac", "canela", "haba tonka", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"baroquerouge",n:"Baroque Rouge 540",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["azafrán", "jazmín", "ámbar gris", "cedro"],f:"ambarado",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"leyden",n:"Leyden",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["manzana", "lavanda", "cardamomo", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"decadentdream",n:"Decadent Dream",b:"Maison Alhambra",c:"Árabe",p:60000,est:1,no:["pera", "avellana", "incienso", "vainilla"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"portoneroli",n:"Porto Neroli",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["neroli", "limón", "naranja amarga", "jazmín"],f:"cítrico",s:"verano",o:"día",d:6,pr:"media"},
+{id:"winsome",n:"Winsome (The Tux)",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["pachulí", "vainilla", "pimienta", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"amberleather",n:"Amber & Leather",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["cuero", "cardamomo", "jazmín", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"loudh",n:"L'Oudh",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["cuero", "oud", "clavo", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"exquisite",n:"Exquisite Privé",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["pimienta negra", "lavanda", "iris", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"sceptrebronzite",n:"Sceptre Bronzite",b:"Maison Alhambra",c:"Árabe",p:95000,est:1,no:["pomelo", "jengibre", "ambroxan", "madera"],f:"cítrico",s:"verano",o:"día",d:8,pr:"alta"},
+{id:"blackorigami",n:"Black Origami",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["trufa", "orquídea", "pachulí", "vainilla"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"fortnight",n:"Fortnight",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["violeta", "cuero", "nuez moscada", "vetiver"],f:"amaderado",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"opusnoir",n:"Philos Opus Noir",b:"Maison Alhambra",c:"Árabe",p:60000,est:1,no:["lavanda", "especias", "tabaco", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"maitredeblue",n:"Maître de Blue",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["cítricos", "incienso", "cedro", "sándalo"],f:"amaderado",s:"todo",o:"todo",d:8,pr:"media"},
+{id:"sceptremalachite",n:"Sceptre Malachite",b:"Maison Alhambra",c:"Árabe",p:95000,est:1,no:["mango", "limón", "jengibre", "jazmín"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"victoriosolegend",n:"Victorioso Legend",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["notas marinas", "pimienta rosa", "ámbar", "madera"],f:"acuático",s:"todo",o:"noche",d:7,pr:"media"},
+{id:"aquilo",n:"Aquilo",b:"Maison Alhambra",c:"Árabe",p:45000,est:1,no:["naranja", "notas marinas", "algas", "madera"],f:"acuático",s:"verano",o:"día",d:6,pr:"media"},
+{id:"darkaoud",n:"Dark Aoud",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["oud", "sándalo", "vetiver", "haba tonka"],f:"amaderado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"baroquesatin",n:"Baroque Satin Oud",b:"Maison Alhambra",c:"Árabe",p:45000,est:1,no:["rosa", "oud", "vainilla", "benjuí"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"glacierultra",n:"Glacier Ultra",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["pera", "lavanda", "vainilla", "canela"],f:"dulce",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"glacierbold",n:"Glacier Bold",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["piña", "iris", "coco", "haba tonka"],f:"dulce",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"glacierbella",n:"Glacier Bella",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["pera", "bergamota", "vainilla", "haba tonka"],f:"gourmand",s:"invierno",o:"todo",d:8,pr:"alta"},
+{id:"kingsman",n:"Kingsman",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["naranja", "enebro", "salvia", "cedro"],f:"fresco",s:"todo",o:"día",d:7,pr:"media"},
+{id:"kismetwomen",n:"Kismet for Women",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["jazmín", "tuberosa", "rosa", "ámbar"],f:"floral",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"bluedechance",n:"Blue de Chance",b:"Maison Alhambra",c:"Árabe",p:45000,est:1,no:["cítricos", "jengibre", "incienso", "cedro"],f:"amaderado",s:"todo",o:"todo",d:7,pr:"media"},
+{id:"athena",n:"Athena",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["vainilla", "lavanda", "cacao", "jengibre"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"memoryofoud",n:"The Memory of Oud",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["maracuyá", "oud", "cuero", "azafrán"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"emporia",n:"Emporia",b:"Maison Alhambra",c:"Árabe",p:45000,est:1,no:["granada", "orquídea", "ámbar", "almizcle"],f:"ambarado",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"lintrude",n:"L'Intrude",b:"Maison Alhambra",c:"Árabe",p:50000,est:1,no:["tuberosa", "jazmín", "vainilla", "pachulí"],f:"floral",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"ani",n:"Ani",b:"Nishane",c:"Nicho",p:450000,est:1,no:["bergamota", "jengibre", "vainilla", "sándalo"],f:"dulce",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"blackphantom",n:"Black Phantom",b:"Kilian",c:"Nicho",p:500000,est:1,no:["ron", "café", "caramelo", "sándalo"],f:"gourmand",s:"invierno",o:"noche",d:8,pr:"media"},
+{id:"aphrodisiac",n:"Absolute Aphrodisiac",b:"Initio",c:"Nicho",p:650000,est:1,no:["vainilla", "almizcle", "ámbar", "sándalo"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"pinkboa",n:"777 Pink Boa",b:"Stéphane Humbert Lucas",c:"Nicho",p:900000,est:1,no:["frutos rojos", "rosa", "almizcle", "vainilla"],f:"frutal",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"haltane",n:"Haltane",b:"Parfums de Marly",c:"Nicho",p:550000,est:1,no:["salvia", "lavanda", "oud", "praliné"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"oriana",n:"Oriana",b:"Parfums de Marly",c:"Nicho",p:500000,est:1,no:["frambuesa", "grosella", "praliné", "vainilla"],f:"dulce",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"opusxiv",n:"Opus XIV Royal Tobacco",b:"Amouage",c:"Nicho",p:900000,est:1,no:["tabaco", "cuero", "incienso", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"sideeffect",n:"Side Effect",b:"Initio",c:"Nicho",p:650000,est:1,no:["ron", "tabaco", "canela", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"falconleather",n:"Falcon Leather",b:"Matière Première",c:"Nicho",p:450000,est:1,no:["cuero", "frambuesa", "oud", "resinas"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"royalblend",n:"Royal Blend",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["coñac", "canela", "haba tonka", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"royalsequoia",n:"Royal Blend Sequoia",b:"French Avenue",c:"Árabe",p:75000,est:1,no:["coñac", "frambuesa", "caramelo", "roble"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"aether",n:"Aether",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["manzana verde", "bergamota", "cedro", "almizcle"],f:"fresco",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"vulcanfeu",n:"Vulcan Feu",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["mango", "praliné", "haba tonka", "jengibre"],f:"frutal",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"spectreghost",n:"Spectre Ghost",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["bergamota", "jengibre", "vainilla", "sándalo"],f:"dulce",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"spectrewraith",n:"Spectre Wraith",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["ron", "café", "caramelo", "sándalo"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"pinnace",n:"Pinnace",b:"French Avenue",c:"Árabe",p:65000,est:1,no:["limón", "menta", "notas verdes", "almizcle"],f:"cítrico",s:"verano",o:"día",d:7,pr:"media"},
+{id:"vulcansable",n:"Vulcan Sable",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["vainilla", "almizcle", "ámbar", "sándalo"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"vulcanbaie",n:"Vulcan Baie",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["frutos rojos", "rosa", "almizcle", "vainilla"],f:"frutal",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"haydan",n:"Haydan",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["salvia", "lavanda", "oud", "praliné"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"olena",n:"Olena",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["frambuesa", "grosella", "praliné", "vainilla"],f:"dulce",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"opusmagnum",n:"Opus Magnum",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["tabaco", "cuero", "incienso", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"azureaoud",n:"Azure Aoud",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["maracuyá", "oud", "cuero", "azafrán"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"aftereffect",n:"After Effect",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["ron", "tabaco", "canela", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"spectre",n:"Spectre",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["cuero", "frambuesa", "oud", "resinas"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"irishomme",n:"Iris Homme Intense",b:"French Avenue",c:"Árabe",p:55000,est:1,no:["iris", "lavanda", "pera", "cedro"],f:"amaderado",s:"invierno",o:"noche",d:7,pr:"media"},
+{id:"invictusaqua",n:"Invictus Aqua",b:"Paco Rabanne",c:"Diseñador",p:164000,no:["pomelo", "notas marinas", "vetiver", "ámbar gris"],f:"acuático",s:"verano",o:"día",d:6,pr:"media"},
+{id:"hacivat",n:"Hacivat",b:"Nishane",c:"Nicho",p:450000,est:1,no:["piña", "pomelo", "musgo", "cedro"],f:"frutal amaderado",s:"todo",o:"día",d:9,pr:"alta"},
+{id:"imperialvalley",n:"Imperial Valley",b:"Gissah",c:"Nicho",p:200000,est:1,no:["salvia", "notas marinas", "ámbar", "madera"],f:"fresco",s:"todo",o:"noche",d:8,pr:"alta"},
+{id:"imagination",n:"Imagination",b:"Louis Vuitton",c:"Nicho",p:1500000,est:1,no:["jengibre", "bergamota", "té negro", "ambroxan"],f:"cítrico",s:"todo",o:"día",d:7,pr:"media"},
+{id:"lavieestbelle",n:"La Vie Est Belle",b:"Lancôme",c:"Diseñador",p:300000,est:1,no:["grosella", "iris", "praliné", "vainilla"],f:"dulce",s:"invierno",o:"todo",d:9,pr:"alta"},
+{id:"tuscanleather",n:"Tuscan Leather",b:"Tom Ford",c:"Nicho",p:450000,est:1,no:["cuero", "frambuesa", "azafrán", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"hawasblack",n:"Hawas Black",b:"Rasasi",c:"Árabe",p:60000,est:1,no:["pomelo", "piña", "musgo", "cedro"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"hawaselixir",n:"Hawas Elixir",b:"Rasasi",c:"Árabe",p:65000,est:1,no:["menta", "chocolate amargo", "lavanda", "vainilla"],f:"gourmand",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"hawasfire",n:"Hawas Fire",b:"Rasasi",c:"Árabe",p:70000,est:1,no:["salvia", "notas marinas", "ámbar", "madera"],f:"fresco",s:"invierno",o:"noche",d:8,pr:"alta"},
+{id:"hawaskobra",n:"Hawas Kobra",b:"Rasasi",c:"Árabe",p:65000,est:1,no:["jengibre", "bergamota", "té verde", "almizcle"],f:"cítrico",s:"verano",o:"día",d:7,pr:"media"},
+{id:"hawastropical",n:"Hawas Tropical",b:"Rasasi",c:"Árabe",p:70000,est:1,no:["agua de coco", "hoja de higo", "menta", "sándalo"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"hawasmalibu",n:"Hawas Malibu",b:"Rasasi",c:"Árabe",p:60000,est:1,no:["piña", "naranja", "iris", "haba tonka"],f:"dulce",s:"verano",o:"todo",d:7,pr:"media"},
+{id:"hawasforher",n:"Hawas for Her",b:"Rasasi",c:"Árabe",p:60000,est:1,no:["frutas", "rosa", "vainilla", "almizcle"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"hawaspink",n:"Hawas Pink",b:"Rasasi",c:"Árabe",p:60000,est:1,no:["frutos rojos", "rosa", "caramelo", "vainilla"],f:"dulce",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"hawasviper",n:"Hawas Viper",b:"Rasasi",c:"Árabe",p:65000,est:1,no:["tabaco", "humo", "especias", "madera"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"hawasatlantis",n:"Hawas Atlantis",b:"Rasasi",c:"Árabe",p:65000,est:1,no:["notas marinas", "bergamota", "ámbar gris", "almizcle"],f:"acuático",s:"verano",o:"día",d:7,pr:"media"},
+{id:"hawasnautilus",n:"Hawas Nautilus",b:"Rasasi",c:"Árabe",p:65000,est:1,no:["sal marina", "madera flotante", "almizcle", "cítricos"],f:"acuático",s:"verano",o:"día",d:7,pr:"media"},
+{id:"hawaslavagold",n:"Hawas Lava Gold",b:"Rasasi",c:"Árabe",p:75000,est:1,no:["ámbar", "oud", "vainilla", "especias"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"fattan",n:"Fattan pour Homme",b:"Rasasi",c:"Árabe",p:55000,est:1,no:["naranja", "pomelo", "vetiver", "pimienta"],f:"amaderado",s:"todo",o:"día",d:6,pr:"media"},
+{id:"egra",n:"Egra",b:"Rasasi",c:"Árabe",p:50000,est:1,no:["pino", "abeto", "menta", "almizcle"],f:"fresco",s:"verano",o:"día",d:5,pr:"media"},
+{id:"layuqawam",n:"La Yuqawam pour Homme",b:"Rasasi",c:"Árabe",p:120000,est:1,no:["cuero", "frambuesa", "azafrán", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"br540extrait",n:"Baccarat Rouge 540 Extrait",b:"Maison Francis Kurkdjian",c:"Nicho",p:1100000,est:1,no:["almendra amarga", "azafrán", "jazmín", "cedro"],f:"ambarado",s:"todo",o:"noche",d:10,pr:"alta"},
+{id:"laytonexclusif",n:"Layton Exclusif",b:"Parfums de Marly",c:"Nicho",p:600000,est:1,no:["oud", "vainilla", "pachulí", "cilantro"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"bloom",n:"Bloom",b:"Gucci",c:"Diseñador",p:250000,est:1,no:["tuberosa", "jazmín", "rangoon creeper", "almizcle"],f:"floral",s:"todo",o:"día",d:7,pr:"media"},
+{id:"arabianstonka",n:"Arabians Tonka",b:"Montale",c:"Nicho",p:250000,est:1,no:["azafrán", "haba tonka", "oud", "rosa"],f:"ambarado",s:"invierno",o:"noche",d:10,pr:"alta"},
+{id:"laventure",n:"L'Aventure",b:"Al Haramain",c:"Árabe",p:60000,est:1,no:["limón", "bergamota", "abedul", "almizcle"],f:"frutal amaderado",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"laventureint",n:"L'Aventure Intense",b:"Al Haramain",c:"Árabe",p:70000,est:1,no:["piña", "bergamota", "abedul", "pachulí"],f:"frutal amaderado",s:"todo",o:"día",d:9,pr:"alta"},
+{id:"aorouge",n:"Amber Oud Rouge",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["azafrán", "jazmín", "ámbar gris", "cedro"],f:"ambarado",s:"todo",o:"noche",d:9,pr:"alta"},
+{id:"aoruby",n:"Amber Oud Ruby Edition",b:"Al Haramain",c:"Árabe",p:90000,est:1,no:["almendra", "azafrán", "jazmín", "cedro"],f:"ambarado",s:"todo",o:"noche",d:10,pr:"alta"},
+{id:"aobleu",n:"Amber Oud Bleu Edition",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["cítricos", "incienso", "cedro", "sándalo"],f:"amaderado",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"detournoir",n:"Détour Noir",b:"Al Haramain",c:"Árabe",p:70000,est:1,no:["manzana", "lavanda", "cardamomo", "vainilla"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"detournoirex",n:"Détour Noir Exclusif",b:"Al Haramain",c:"Árabe",p:80000,est:1,no:["oud", "vainilla", "pachulí", "gardenia"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"aowhite",n:"Amber Oud White Edition",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["naranja", "rosa", "pachulí", "almizcle"],f:"floral",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"aoviolet",n:"Amber Oud Ultra Violet",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["tuberosa", "jazmín", "violeta", "almizcle"],f:"floral",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"aocarbon",n:"Amber Oud Carbon Edition",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["hierbas verdes", "violeta", "sándalo", "ámbar"],f:"fresco",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"aoaqua",n:"Amber Oud Aqua Dubai",b:"Al Haramain",c:"Árabe",p:90000,est:1,no:["bergamota", "té", "ámbar", "almizcle"],f:"cítrico",s:"todo",o:"día",d:8,pr:"alta"},
+{id:"platinumoud",n:"50 Years Platinum Oud",b:"Al Haramain",c:"Árabe",p:90000,est:1,no:["oud", "sándalo", "vetiver", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"aodubainight",n:"Amber Oud Dubai Night",b:"Al Haramain",c:"Árabe",p:85000,est:1,no:["azafrán", "haba tonka", "oud", "rosa"],f:"ambarado",s:"invierno",o:"noche",d:10,pr:"alta"},
+{id:"azlan",n:"Azlan Oud Bleu Edition",b:"Al Haramain",c:"Árabe",p:70000,est:1,no:["especias", "lavanda", "regaliz", "sándalo"],f:"especiado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"conception",n:"Conception",b:"Al Haramain",c:"Árabe",p:60000,est:1,no:["bergamota", "naranja", "cítricos", "ámbar"],f:"cítrico",s:"verano",o:"día",d:7,pr:"media"},
+{id:"naxos",n:"Naxos",b:"Xerjoff",c:"Nicho",p:600000,est:1,no:["lavanda", "miel", "tabaco", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"alexandria2",n:"Alexandria II",b:"Xerjoff",c:"Nicho",p:750000,est:1,no:["lavanda", "manzana", "canela", "oud"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"accento",n:"Accento",b:"Xerjoff",c:"Nicho",p:500000,est:1,no:["piña", "jacinto", "iris", "vainilla"],f:"frutal",s:"todo",o:"todo",d:9,pr:"alta"},
+{id:"torino21",n:"Torino21",b:"Xerjoff",c:"Nicho",p:450000,est:1,no:["menta", "lima", "albahaca", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"morethanwords",n:"More Than Words",b:"Xerjoff",c:"Nicho",p:600000,est:1,no:["rosa", "oud", "pachulí", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"fierteluna",n:"Fierté Luna",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["lavanda", "miel", "tabaco", "vainilla"],f:"dulce",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"oudian",n:"Oudian",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["lavanda", "canela", "oud", "ámbar"],f:"amaderado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"amethyst",n:"Bade'e Al Oud Amethyst",b:"Lattafa",c:"Árabe",p:55000,est:1,no:["rosa", "oud", "pachulí", "ámbar"],f:"ambarado",s:"invierno",o:"noche",d:9,pr:"alta"},
+{id:"philoscentro",n:"Philos Centro",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["piña", "jacinto", "iris", "vainilla"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"},
+{id:"aromatix",n:"Aromatix Platine Blanc",b:"French Avenue",c:"Árabe",p:70000,est:1,no:["menta", "lima", "albahaca", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"nerolicanvas",n:"Portfolio Neroli Canvas",b:"Al Haramain",c:"Árabe",p:90000,est:1,no:["neroli", "menta", "albahaca", "almizcle"],f:"fresco",s:"verano",o:"día",d:7,pr:"media"},
+{id:"philospura",n:"Philos Pura",b:"Maison Alhambra",c:"Árabe",p:55000,est:1,no:["naranja", "bergamota", "frutas", "vainilla"],f:"frutal",s:"todo",o:"todo",d:8,pr:"alta"}
+];
+const L=[
+['aventus','cdnim',85,1240,'Comparten la piña y el abedul ahumado. El Armaf arranca más cítrico y ahumado; el Creed es más suave y frutal.'],
+['aventus','supremacy',82,860,'Misma idea frutal y amaderada. El Afnan es más oscuro y dulce, con más grosella.'],
+['aventus','explorer',72,640,'Comparten el fondo amaderado. El Montblanc es más seco y terroso, con mucha menos fruta.'],
+['cdnim','supremacy',78,310,'Dos alternativas al Aventus: el Armaf es más ahumado y el Afnan, más dulce y frutal.'],
+['br540','untold',88,1520,'Casi iguales en el azafrán y el ámbar aireado. El Armaf es un poco más dulce en la salida.'],
+['angels','khamrah',85,1380,'Comparten canela, licor y vainilla. El Lattafa suma dátiles y se siente más dulce.'],
+['elixir','asad',80,970,'Comparten las especias y el fondo cálido. El Lattafa es más dulce y con tabaco; el Dior, más lavanda y regaliz.'],
+['ultramale','ninepm',87,1610,'Mismo combo de fruta, lavanda y vainilla. El Afnan es apenas menos frutal.'],
+['yedp','fakhar',80,720,'Comparten la manzana, el jengibre y el fondo ambarado. El Lattafa es más simple y dura menos.'],
+['santal','oudwood',65,210,'Los dos son amaderados y cremosos. El Le Labo es más seco, con cuero; el Tom Ford, más oscuro, con oud.'],
+['goodgirl','qimmah',82,410,'Comparten almendra, jazmín, tuberosa y cacao. El Lattafa suma café y se siente un poco más dulce.'],
+['blackopium','operanoir',84,530,'Mismo combo de pera, café, jazmín y vainilla. El Maison Alhambra es algo más especiado.'],
+['blackopium','khamrahqahwa',70,380,'Comparten el café, la vainilla y un fondo goloso. El Khamrah Qahwa es más especiado, con canela y jengibre.'],
+['delina','delilah',85,690,'Comparten el lichi, el ruibarbo y la rosa. El Maison Alhambra suma peonía y un fondo más avainillado.'],
+['angelnova','mayar',78,260,'Frutal y floral, con frambuesa y rosa. El Lattafa se siente un poco más dulce.'],
+['lostcherry','cherrybouquet',80,470,'Comparten cereza negra, licor de cereza y almendra. El Afnan suma ciruela y vainilla.'],
+['ldbs','ansaamgold',72,330,'Comparten la rosa, el almizcle y un acorde dulce. El Lattafa es más frutal, con pera y frambuesa.'],
+['bleu','cdniconic',82,610,'Comparten cítricos, cedro y sándalo. El Armaf suma menta y jengibre y se siente un poco más fresco.'],
+['lemaleelixir','kingdom',82,720,'Comparten lavanda, menta, vainilla y tabaco. El Lattafa suma salvia y azahar.'],
+['swy','odysseywhite',76,240,'Comparten menta, pimienta rosa, cardamomo y vainilla. El Armaf no tiene castaña y suma un toque acuático.'],
+['layton','rugir',85,540,'Comparten manzana, lavanda, cardamomo y vainilla. Armaf dice que se inspiró en el Layton.'],
+['layton','ninepm',70,610,'Los dos tienen manzana, lavanda y vainilla. El Afnan es más dulce, con canela.'],
+['althair','liquidbrun',85,880,'Comparten canela, cardamomo, vainilla y praliné. El French Avenue es apenas menos cítrico.'],
+['invictus','hawasice',75,450,'Los dos son frescos y marinos, con fondo de ámbar gris. El Rasasi es más mentolado.'],
+['elixir','salvoelixir',85,640,'Comparten pomelo, canela, lavanda y regaliz. El Maison Alhambra suma vainilla y sándalo.'],
+['ofg','badee',88,930,'Las listas de notas coinciden: azafrán, nuez moscada, lavanda y oud. Cambian la calidad y la potencia.'],
+['erbapura','amberoudgold',80,760,'Comparten bergamota, frutas, vainilla y ámbar. El Al Haramain suma melón y piña, y el ámbar se nota más.'],
+['tobaccovanille','amberoudtobacco',78,500,'Comparten tabaco, vainilla, haba tonka y cacao. El Al Haramain es más especiado, con clavo.'],
+['tobaccovanille','khamrahqahwa',62,300,'Los dos son cálidos y golosos. El Khamrah Qahwa tiene café en lugar de tabaco.'],
+['smw','cdnsillage',80,420,'Comparten bergamota, grosella, sándalo y almizcle. El Armaf es más cítrico y floral, sin té verde.'],
+['kirke','cpg',82,560,'Comparten maracuyá, durazno, frambuesa y grosella. El Lattafa no tiene el acorde de arena.'],
+['sauvageedt','salvo',84,1350,'Comparten bergamota, pimienta, lavanda y ambroxan. El Maison Alhambra arranca un poco más áspero y dura más.'],
+['sauvageedp','salvointense',80,620,'Comparten bergamota, lavanda y un fondo cálido. El Salvo Intense es más pesado y especiado.'],
+['sauvageedp','salvo',72,410,'El Salvo es más fresco y cítrico; le falta la vainilla y la nuez moscada del EDP.'],
+['sauvageedt','salvointense',70,380,'Misma base de bergamota y lavanda. El Salvo Intense es más denso y dulce que el EDT.'],
+['hommeintense','darkdoor',75,450,'Comparten la lavanda y el iris atalcado. El Maison Alhambra suma ámbar y bergamota y arranca más filoso.'],
+['hypnotic','sehr',72,290,'Comparten la almendra y la vainilla. El Dior tiene más jazmín; el Lattafa es más lineal.'],
+['lemale','glacier',82,690,'Comparten menta, lavanda, cardamomo y vainilla. El Maison Alhambra es un poco más dulce y menos fresco.'],
+['lemale','kingdom',70,410,'Mismo ADN de lavanda, menta y vainilla. The Kingdom es más denso, con tabaco, y está más cerca del Elixir.'],
+['lemaleparfum','glaciernoir',80,520,'Comparten cardamomo, lavanda, iris y vainilla. El Maison Alhambra es más oscuro y amaderado.'],
+['scandalph','mandarinsky',80,880,'Comparten la mandarina, el caramelo y el haba tonka. El Armaf es más dulce y potente.'],
+['invictus','victorioso',83,720,'Comparten pomelo, notas marinas, laurel y ámbar gris. El Maison Alhambra es un poco más dulce.'],
+['invictus','najdia',80,560,'Mismo perfil fresco y marino con pomelo. El Lattafa dura más y es más amaderado.'],
+['invictusvictory','victoriosovictory',82,430,'Comparten pimienta rosa, lavanda, vainilla y haba tonka. El Maison Alhambra es algo más lineal.'],
+['onemillion','fakhargold',72,510,'Mismo estilo dulce y especiado con canela y cuero. No es una copia exacta, pero va por el mismo lado.'],
+['ladymillion','fakharrose',75,390,'Comparten el floral dulce con miel. El Lattafa es más cremoso, con flores blancas.'],
+['ladymillion','lavitabella',72,280,'Comparten frambuesa, jazmín y miel. El Maison Alhambra es más denso y oscuro.'],
+['olympea','olivia',78,450,'Comparten jazmín, mandarina y la vainilla salada. El Maison Alhambra suma jengibre.'],
+['goodgirl','badfemme',84,520,'Comparten almendra, café, tuberosa y cacao. Es de los más parecidos al Good Girl EDP.'],
+['212men','no2men',78,310,'Comparten bergamota, jengibre e incienso. El Maison Alhambra suma lavanda y cardamomo.'],
+['badboy','badlad',68,240,'Comparten pimienta, cacao y haba tonka. Se siente distinto en la salida; el Bad Boy es más pulido.'],
+['eros','versenciaoro',82,640,'Comparten menta, manzana verde, haba tonka y vainilla. Es de los más fieles al Eros EDT.'],
+['eros','qaeduntamed',70,290,'Mismo fondo dulce, pero arranca más áspero y sin la menta del Eros.'],
+['erosparfum','bluesapphire',78,410,'Comparten la salida de menta y manzana. El Lattafa termina más seco y amaderado.'],
+['erosflame','versenciarouge',75,330,'Comparten mandarina, pimienta y haba tonka. El Versace es más cítrico al principio.'],
+['dylanblue','blueiconic',80,520,'Comparten bergamota, pomelo, ambroxan e incienso. El Armaf es una opción muy cercana.'],
+['dylanblue','sumouplatinum',76,350,'Mismo estilo fresco con ambroxan. El Lattafa brilla más en el fondo y dura más.'],
+['cocomademoiselle','comomoiselle',82,610,'Comparten naranja, rosa, pachulí y almizcle. Es de los más parecidos al Coco Mademoiselle EDP.'],
+['cocomademoiselle','cdnwoman',75,430,'Mismo estilo floral con pachulí. El Armaf es más cítrico en la salida.'],
+['chancetendre','tenderina',82,380,'Comparten pomelo, membrillo, jazmín y almizcle. Muy fiel al original, fresco y suave.'],
+['allurehs','alpinesport',78,290,'Comparten mandarina, cedro y almizcle blanco. El Maison Alhambra dura bastante menos.'],
+['egoisteplat','legesi',75,340,'Comparten lavanda, romero y salvia. El Armaf dura más, aunque no es una copia exacta.'],
+['adgprofumo','jorgedi',88,820,'Comparten notas marinas, incienso y pachulí. Es el clon más reconocido del Profumo.'],
+['adg','jorgedi',70,360,'Mismo ADN marino, pero el Jorge Di Profumo es más oscuro, con incienso. Más cerca del Profumo que del clásico.'],
+['myway','lavoie',80,410,'Comparten bergamota, azahar, tuberosa y vainilla. El Maison Alhambra es un poco más dulce.'],
+['myway','urway',76,260,'Mismo floral blanco con vainilla. El Fragrance World es más simple.'],
+['libre','libbra',80,470,'Comparten lavanda, azahar, vainilla y almizcle. Es de las alternativas más recomendadas del Libre EDP.'],
+['lanuit','caprice',78,390,'Comparten cardamomo, lavanda y cedro. El Lattafa dura bastante más que el YSL.'],
+['lanuit','yourtouch',75,280,'Mismo camino de cardamomo, lavanda y fondo dulce, con una salida más suave.'],
+['lanuit','odysseywhite',68,220,'Mismo estilo especiado y dulce. El Armaf es más fuerte y menos elegante.'],
+['myslf','dubainights',78,300,'Comparten bergamota, azahar y fondo amaderado. Es el más cercano al MYSLF EDP.'],
+['myslf','mindset',78,260,'Mismo ADN de azahar y maderas, más barato. Le falta un poco la salida limpia del YSL.'],
+['yedp','yeahman',80,520,'Comparten manzana, jengibre, salvia y ámbar. El Maison Alhambra es muy fiel al Y EDP.'],
+['br540','anarouge',78,980,'Mismo aire dulce y ambarado. Al Lattafa le falta la complejidad del azafrán y el jazmín del original.'],
+['biancolatte','eclaire',88,760,'Comparten caramelo, leche, miel y vainilla. Hay quien lo considera prácticamente igual, y dura más.'],
+['eilish','nebras',82,540,'Mismo gourmand de cacao y vainilla. El Lattafa dura bastante más.'],
+['invictus','hayaati',76,410,'Mismo perfil fresco y marino. El Lattafa se destaca por durar mucho más.'],
+['myslf','fahad',72,230,'Mismo estilo de azahar y maderas, pensado para el día a día. Menos fiel que el Dubai Nights.'],
+["bossabsolu","asadelixir",82,481,"Comparten incienso y un fondo cálido. El Lattafa suma azafrán, tabaco y vainilla, y es más dulce."],
+["mostwanted","asadbourbon",78,304,"Mismo estilo dulce y especiado. El Lattafa tiene más lavanda y cacao."],
+["angelsparadis","fireonice",83,554,"Comparten coñac, frambuesa, caramelo y roble. Muy cercano al Paradis."],
+["kayaliapple","sublime",77,816,"Comparten manzana, lichi, rosa y vainilla. El Lattafa suma ciruela y pachulí."],
+["yelixir","fakharplat",65,199,"Mismo aire de lavanda e incienso, pero el Lattafa suma guayaba y se siente distinto."],
+["borninroma","yaramoi",76,224,"Mismo estilo de jazmín, vainilla y cashmeran. El Lattafa es un poco más frutal."],
+["marshmallow81","yaraelixir",68,698,"Mismo aire dulce de frutilla y vainilla. No es una copia, más bien el mismo estilo."],
+["aliengoddess","yaratous",66,246,"Comparten coco, jazmín y vainilla. El Lattafa suma mango y maracuyá, más tropical."],
+["erbapura","anaabiyedh",78,524,"Comparten naranja, bergamota, vainilla y almizcle. El Lattafa es más simple y dura menos."],
+["goddess","angham",82,746,"Comparten vainilla, lavanda, cacao y jengibre. El Lattafa es un poco más dulce y menos herbal."],
+["delina","mohra",75,209,"Comparten rosa, lichi y almizcle. El Lattafa es más suave y avainillado."],
+["ultramale","ramzsilver",78,669,"Comparten pera, lavanda y vainilla. El Lattafa es apenas menos dulce."],
+["hommeintense","hisconfession",76,369,"Comparten lavanda, iris y cedro. El Lattafa suma canela y es más dulce."],
+["grischarnel","liamgrey",83,188,"Comparten higo, té negro, cardamomo e iris. Muy fiel al BDK."],
+["towncountry","emeer",80,238,"Comparten salvia, ámbar gris, sándalo y enebro. Una de las sorpresas de Lattafa."],
+["godoffire","opulentdubai",77,594,"Comparten mango, limón, jengibre y jazmín. El Lattafa es más directo."],
+["aventus","ravenow",76,578,"Comparten piña, bergamota, grosella y abedul. Otra opción barata para el Aventus."],
+["tobaccovanille","raghba",65,221,"Mismo aire de vainilla y ámbar dulce, sin el tabaco marcado del Tom Ford."],
+["oudwood","sheikhluxe",66,396,"Mismo estilo de oud y maderas. Parecido en el ambiente, no en el detalle."],
+["oudsatinmood","oudmood",68,242,"Comparten rosa, oud y fondo ambarado. Hay quienes no lo ven tan parecido."],
+["rosesvanille","ajwad",72,714,"Mismo estilo de rosa y vainilla. El Lattafa suma frutas y jazmín."],
+["aventus","qaed",68,584,"Comparten la piña y el fondo amaderado. El Lattafa suma azafrán y es más rústico."],
+["cocovanille","qaedunlimited",65,210,"Comparten coco, ylang ylang y jazmín. La comparación es discutida."],
+["ombreleather","velvetoud",74,729,"Mismo estilo de cuero oscuro. El Lattafa suma oud y es más denso."],
+["codeprofumo","hayaatigold",70,276,"Mismo estilo especiado y ambarado. El Lattafa es más dulce, con canela."],
+["tygar","alqiam",74,378,"Comparten pomelo, ambroxan y maderas. El Bvlgari es más pulido."],
+["rougemalachite","afaq",74,795,"Comparten tuberosa, jazmín y azahar. Floral blanco intenso."],
+["rosedarabie","velvetrose",72,792,"Comparten rosa, oud y pachulí. El Armani es más refinado."],
+["theone","qasaed",72,746,"Comparten tabaco, cardamomo y ámbar. El Lattafa dura más."],
+["mostwanted","ansaamsilver",74,213,"Mismo estilo de cardamomo y caramelo. El Lattafa es más especiado."],
+["sedley","maahir",74,740,"Comparten menta, bergamota y lavanda. Fresco y limpio."],
+["paragon","vintageradio",72,749,"Comparten lavanda, cuero y sándalo. El Lattafa es más ambarado."],
+["profondo","liamblue",74,556,"Comparten bergamota, notas marinas y lavanda. El Lattafa dura más."],
+["dylanblue","liamblue",70,200,"Mismo estilo fresco y azul. El Lattafa es más marino."],
+["greenley","sherif",74,376,"Comparten manzana verde, bergamota y cedro."],
+["grandsoir","eternaloud",70,197,"Comparten ámbar, benjuí y vainilla. El Lattafa suma oud."],
+["lebeaupg","najdiaintense",72,720,"Comparten notas verdes, coco e higo. Fresco y veraniego."],
+["angels","dukhan",70,286,"Misma familia que el Khamrah, pero más ahumado y seco, con tabaco."],
+["eclaire","pistache",72,446,"Misma línea gourmand que el Eclaire, con pistacho."],
+["eclaire","banoffi",70,579,"Misma línea gourmand que el Eclaire, con banana y galleta."],
+["myway","emaan",74,297,"Mismo floral cítrico y luminoso. El Lattafa es más simple."],
+["siintense","tharwah",70,703,"Mismo estilo de grosella, rosa y pachulí."],
+["lucky","ishqsilver",68,270,"Comparten avellana, ciruela y miel. Va por el mismo lado del Lucky."],
+["khamrah","dukhan",78,734,"Mismo ADN del Khamrah, más oscuro y ahumado."],
+["yara","yaramoi",70,465,"Misma línea Yara, más floral y con jazmín."],
+["yara","yaraelixir",72,723,"Misma línea Yara, más dulce, con frutilla."],
+["millesime","milestone",86,613,"Comparten el aire salado, frutal y marino. Uno de los clones más logrados de Armaf."],
+["sauvageedt","urbanelixir",84,723,"Comparten bergamota, pimienta y ambroxan. Hay quienes lo ven como el clon más fiel del Sauvage."],
+["sauvageedp","urbanelixir",80,626,"Mismo ADN del Sauvage, un poco más fresco que el EDP."],
+["git","tresnuit",84,612,"Comparten las notas verdes, la violeta y el sándalo. El clásico clon del Green Irish Tweed."],
+["noirdenoir","cdnintensew",83,670,"Comparten rosa, pachulí y un fondo oscuro. Muy cercano al Tom Ford."],
+["absoluaventus","precieux",84,751,"Mismo estilo frutal y ahumado del Absolu Aventus."],
+["aventus","precieux",78,344,"Más intenso que el CDNIM, en la línea del Absolu Aventus."],
+["noirextreme","odysseyhomme",82,339,"Comparten cardamomo, nuez moscada y vainilla. Dulce y especiado."],
+["yedp","odysseymega",80,674,"Comparten manzana, jengibre y salvia. Fresco y versátil."],
+["delina","whiteimperiale",84,637,"Comparten lichi, ruibarbo y rosa. Muy cerca del Delina Exclusif."],
+["sicily","limoni",82,794,"Cítrico, luminoso y veraniego. Muy cercano al Mancera."],
+["invictusplat","odysseyaqua",84,778,"Comparten menta, pomelo y absenta. Fresco y potente."],
+["pegasus","craze",84,340,"Comparten almendra, heliotropo y vainilla. Proyecta muchísimo."],
+["sauvageedt","ventana",80,246,"Comparten la pimienta y el ambroxan del Sauvage. Más barato y un poco más simple."],
+["onemillion","cdnman",68,607,"Mismo estilo dulce y especiado. No es una copia exacta."],
+["badboyextreme","dubaichocolat",80,460,"Comparten cacao y haba tonka. Dulce y oscuro."],
+["scandalleparfum","mandarinskyelixir",82,295,"Comparten geranio, haba tonka y sándalo. Versión más intensa del Mandarin Sky."],
+["scandalleparfum","mandarinsky",78,242,"El Mandarin Sky original también se parece al Le Parfum."],
+["ombrenomade","armafoud",80,701,"Comparten oud, rosa, frambuesa e incienso, por una fracción del precio."],
+["scandalabsolu","king",82,860,"Comparten mandarina, canela y ciruela. Dulce y denso."],
+["lightbluewomen","tagher",80,799,"Comparten limón, manzana y jazmín. Fresco y veraniego."],
+["lightblue","dunescape",80,192,"Comparten pomelo, enebro y romero. Muy cercano al Light Blue pour Homme."],
+["lemaleelixir","lionheart",80,759,"Comparten lavanda, menta, vainilla y tabaco. Igual de dulce y potente."],
+["smw","derbyblanche",82,555,"Comparten bergamota, té verde y grosella. Más fiel al SMW que el Sillage."],
+["terre","belmont",76,613,"Comparten naranja, pomelo y vetiver. Mismo estilo mineral y amaderado."],
+["invictus","hunterintense",72,819,"Mismo perfil marino con pomelo. Muy popular, aunque menos fiel que el Victorioso."],
+["hommeintense","futura",78,780,"Comparten lavanda, iris y pera. Uno de los mejores clones del Dior Homme Intense."],
+["marshmallow81","odysseymarsh",78,815,"Mismo gourmand de frutilla y malvavisco."],
+["goodgirl","missattitude",76,311,"Comparten almendra, jazmín, tuberosa y cacao."],
+["ofg","odysseyaoud",76,788,"Comparten azafrán, nuez moscada, lavanda y oud."],
+["br540","pridefemrouge",76,165,"Mismo aire de azafrán y ámbar del BR540. Menos conocido que el Untold."],
+["aventus","supsilver",80,415,"Comparten piña, bergamota y abedul. De los clones del Aventus que más se recomiendan."],
+["tygar","turathiblue",82,447,"Comparten pomelo, ambroxan y maderas. El Afnan más comentado."],
+["ombreleather","rarecarbon",78,851,"Mismo cuero especiado del Tom Ford, con un fondo más ambarado."],
+["sauvageedt","modestune",84,850,"Comparten bergamota, pimienta y ambroxan. Muy fiel al Sauvage EDT."],
+["lemaleelixir","ninepmelixir",72,340,"Mismo estilo de lavanda, vainilla y haba tonka. Más cerca del Le Male Elixir Absolu."],
+["bleu","nineamdive",80,817,"Mismo estilo azul y limpio, con limón, menta e incienso."],
+["smw","supheaven",80,386,"Comparten bergamota, grosella y té verde. Muy cerca del SMW."],
+["aventus","ninepmrebel",62,832,"Va por el lado frutal del Aventus con un toque del BR540, pero tiene estilo propio."],
+["ofg","supoud",82,300,"Comparten azafrán, nuez moscada y oud. Otra alternativa al Oud for Greatness."],
+["interlude","supincense",84,380,"Comparten incienso, orégano y oud. Muy cercano al Amouage por una fracción."],
+["pologreen","highness3",82,806,"Comparten pino, albahaca, cuero y musgo. El Polo verde de siempre."],
+["apex","highnessx",80,341,"Mismo estilo frutal con piña y vainilla del Roja Apex."],
+["pacificchill","rarereef",78,283,"Fresco, cítrico y mentolado como el Louis Vuitton."],
+["tuxedo","turathibrown",74,222,"Comparten pachulí, vainilla y especias. Elegante y cálido."],
+["althair","historicsahara",78,694,"Comparten canela, cardamomo, vainilla y praliné."],
+["liquidbrun","historicsahara",80,369,"Muy parecido al Liquid Brun, que a su vez imita al Althaïr."],
+["delina","souvenirfloral",76,451,"Comparten lichi, rosa y peonía. Más suave que el Delina."],
+["valaya","mystique",78,180,"Comparten aldehídos, azahar y almizcle blanco. Limpio y elegante."],
+["erbapura","suppurple",76,591,"Comparten naranja, frutas y vainilla, en la línea del Erba Pura."],
+["smw","provokewhite",74,279,"Mismo estilo fresco del Silver Mountain Water."],
+["nuittresor","modestdeux",74,850,"Comparten rosa, praliné y vainilla."],
+["bluetalisman","turathielectric",78,773,"Comparten pera, bergamota y ambroxan. Fresco y luminoso."],
+["encelade","portrait",76,164,"Comparten notas verdes, cuero e iris."],
+["herod","hercules",84,684,"Comparten tabaco, canela, vainilla y pimienta. De los mejores clones de Maison Alhambra."],
+["angels","kismetangel",82,574,"Comparten coñac, canela y vainilla. Muy fiel al Angels' Share."],
+["br540","baroquerouge",80,460,"Mismo azafrán y ámbar aireado del BR540."],
+["layton","leyden",80,524,"Comparten manzana, lavanda, cardamomo y vainilla."],
+["guidance","decadentdream",80,446,"Comparten pera, avellana, incienso y vainilla. El Amouage cuesta unas 20 veces más."],
+["neroliportofino","portoneroli",84,328,"Comparten neroli, limón y naranja amarga. Muy cercano al Tom Ford."],
+["tuxedo","winsome",80,872,"Comparten pachulí, vainilla y pimienta. Antes se llamaba The Tux."],
+["ombreleather","amberleather",80,871,"Comparten cuero, cardamomo y jazmín. Muy cerca del Ombré Leather."],
+["leatheroud","loudh",76,703,"Mismo cuero oscuro con oud y clavo."],
+["gentleman","exquisite",82,827,"Comparten pimienta negra, lavanda, iris y vainilla."],
+["tygar","sceptrebronzite",82,434,"Comparten pomelo, jengibre y ambroxan."],
+["blackorchid","blackorigami",82,262,"Comparten trufa, orquídea, pachulí y vainilla. Oscuro y potente."],
+["fahrenheit","fortnight",82,177,"Comparten violeta, cuero y nuez moscada. Un clásico del Fahrenheit."],
+["opera","opusnoir",80,404,"Comparten lavanda, especias, tabaco y vainilla."],
+["bleu","maitredeblue",82,543,"Comparten cítricos, incienso, cedro y sándalo. Muy cerca del Bleu de Chanel EDP."],
+["bleu","bluedechance",76,579,"Mismo estilo azul del Bleu de Chanel, más simple."],
+["godoffire","sceptremalachite",78,408,"Comparten mango, limón y jengibre. Otra alternativa al 777."],
+["invictuslegend","victoriosolegend",78,663,"Mismo perfil marino con pimienta rosa y ámbar."],
+["aqva","aquilo",78,475,"Comparten naranja, notas marinas y algas."],
+["oudwood","darkaoud",76,805,"Mismo oud amaderado y cremoso. Antes se llamaba Woody Oud."],
+["oudsatinmood","baroquesatin",78,850,"Comparten rosa, oud y vainilla. Más cercano que el Oud Mood."],
+["ultramale","glacierultra",78,891,"Comparten pera, lavanda y vainilla. Otra opción al Ultra Male."],
+["lebeauleparfum","glacierbold",76,561,"Comparten piña, iris y coco."],
+["labelle","glacierbella",76,290,"Comparten pera, vainilla y haba tonka."],
+["dgk","kingsman",74,714,"Mismo estilo fresco de naranja, enebro y salvia."],
+["gggb","kismetwomen",76,213,"Comparten jazmín, tuberosa y rosa."],
+["goddess","athena",76,293,"Comparten vainilla, lavanda y cacao. Otra alternativa al Goddess además del Angham."],
+["oudmaracuja","memoryofoud",76,351,"Comparten maracuyá, oud y cuero."],
+["euphoria","emporia",76,304,"Comparten granada, orquídea y ámbar."],
+["linterdit","lintrude",78,872,"Comparten tuberosa, jazmín y vainilla."],
+["linterdit","fakharrose",78,695,"El Fakhar Rose de Lattafa también es un clon cercano del L'Interdit."],
+["angels","royalblend",82,843,"Comparten coñac, canela y vainilla. Muchos lo consideran de los mejores clones del Angels' Share."],
+["angelsparadis","royalsequoia",80,194,"Comparten coñac, frambuesa y roble. La versión Paradis de la línea Royal Blend."],
+["greenley","aether",84,682,"Comparten manzana verde, bergamota y cedro. Uno de los lanzamientos virales de French Avenue."],
+["godoffire","vulcanfeu",84,273,"Comparten mango y jengibre, con praliné y haba tonka. Muy cercano al 777."],
+["ani","spectreghost",84,673,"Comparten bergamota, jengibre y vainilla. Muy fiel al Nishane Ani."],
+["blackphantom","spectrewraith",78,354,"Comparten ron, café y caramelo. Oscuro y goloso."],
+["pacificchill","pinnace",82,552,"Fresco y mentolado como el Louis Vuitton. Más fiel que el Rare Reef."],
+["aphrodisiac","vulcansable",76,505,"Mismo estilo de vainilla, almizcle y ámbar."],
+["pinkboa","vulcanbaie",76,691,"Comparten frutos rojos y rosa."],
+["haltane","haydan",78,446,"Comparten salvia, lavanda, oud y praliné."],
+["oriana","olena",76,748,"Comparten frambuesa, grosella y praliné."],
+["opusxiv","opusmagnum",74,301,"Comparten tabaco, cuero e incienso."],
+["oudmaracuja","azureaoud",76,759,"Comparten maracuyá, oud y cuero. Otra alternativa además del Memory of Oud."],
+["sideeffect","aftereffect",78,417,"Comparten ron, tabaco y canela. Dulce y potente."],
+["falconleather","spectre",74,260,"Comparten cuero, frambuesa y oud."],
+["hommeintense","irishomme",76,416,"Mucho iris, cerca del corazón atalcado del Dior."],
+["invictusaqua","hawasice",80,446,"Comparten pomelo, notas marinas y ámbar gris. Muy cerca del Invictus Aqua."],
+["invictusaqua","hawas",74,235,"Mismo estilo marino y dulce. El Hawas tiene más manzana y canela."],
+["hacivat","hawasblack",76,167,"Comparten pomelo, piña, musgo y cedro. Fresco y amaderado."],
+["hacivat","supremacy",76,756,"El Supremacy Not Only Intense también se compara con el Hacivat."],
+["lemaleelixir","hawaselixir",76,464,"Comparten menta, lavanda y vainilla, con un toque de chocolate amargo."],
+["imperialvalley","hawasfire",68,583,"Mismo aire salado y ambarado. No hay un original del que todos coincidan que sea copia."],
+["imagination","hawaskobra",74,538,"Comparten jengibre, bergamota y té. Limpio y elegante, por una fracción del LV."],
+["lebeaupg","hawastropical",76,692,"Comparten agua de coco, higo y notas verdes."],
+["lebeauleparfum","hawasmalibu",72,516,"Comparten piña, iris y haba tonka. Más floral que el Tropical."],
+["lavieestbelle","hawasforher",72,283,"Mismo estilo dulce, frutal y avainillado."],
+["lavieestbelle","yara",66,893,"El Yara también se compara a veces con el La Vie Est Belle."],
+["hawasforher","hawaspink",70,346,"Misma línea femenina de Hawas, más dulce y con frutos rojos."],
+["hawas","hawasviper",60,423,"Misma línea Hawas, pero mucho más oscuro, con tabaco y humo."],
+["hawas","hawasatlantis",72,605,"Misma línea Hawas, más marina y aireada."],
+["hawas","hawasnautilus",68,164,"Misma línea Hawas, más salada, con madera flotante."],
+["hawas","hawaslavagold",58,376,"Misma línea Hawas, pero cálida: ámbar, oud y vainilla."],
+["hawas","hawasice",78,785,"Versión más fresca y helada del Hawas original."],
+["terre","fattan",76,615,"Mismo estilo de Terre d'Hermès, con más frescura. No es una copia 1:1."],
+["git","egra",68,175,"Va por la línea verde del Green Irish Tweed, más cerca de un bosque de pinos."],
+["tuscanleather","layuqawam",76,258,"Comparten cuero, frambuesa y azafrán. El Rasasi más buscado por coleccionistas."],
+["tuscanleather","velvetoud",70,237,"El Velvet Oud de Lattafa también se compara con el Tuscan Leather."],
+["aventus","laventure",80,711,"Comparten la salida cítrica y el abedul. Uno de los clones del Aventus de toda la vida."],
+["aventus","laventureint",76,227,"Versión más intensa del L'Aventure, con más piña."],
+["br540","aorouge",82,504,"Comparten azafrán, jazmín y ámbar gris. Muy cerca del BR540."],
+["br540extrait","aoruby",82,762,"Comparten almendra, azafrán, jazmín y cedro. El clon del Extrait."],
+["br540","aoruby",76,770,"Más denso que el BR540 común, más cerca del Extrait."],
+["bleu","aobleu",80,445,"Mismo estilo del Bleu de Chanel, pero dura mucho más."],
+["layton","detournoir",78,238,"Comparten manzana, lavanda y cardamomo. El clon del Layton más votado de Al Haramain."],
+["laytonexclusif","detournoirex",76,672,"Comparten oud, vainilla y pachulí."],
+["cocomademoiselle","aowhite",70,502,"Mismo floral con pachulí del Coco Mademoiselle."],
+["bloom","aoviolet",70,552,"Mismo estilo de flores blancas con tuberosa."],
+["git","aocarbon",68,575,"Va por la línea verde del Green Irish Tweed, con un fondo ambarado."],
+["imagination","aoaqua",68,169,"Comparten bergamota y té. El té se siente más apagado que en el LV."],
+["imagination","conception",72,183,"Mismo estilo cítrico del Imagination, con más ámbar."],
+["oudwood","platinumoud",72,256,"Mismo oud amaderado y suave del Tom Ford."],
+["arabianstonka","aodubainight",76,605,"Comparten azafrán, haba tonka, oud y rosa."],
+["elixir","azlan",74,817,"Comparten especias, lavanda y regaliz. Otra opción al Sauvage Elixir."],
+["naxos","fierteluna",74,162,"Un clon al estilo Naxos con una salida mejor que muchos. El fondo es menos suave."],
+["naxos","khamrahqahwa",62,630,"Mismo ambiente dulce y cálido, pero más gourmand y menos parecido al Naxos."],
+["alexandria2","oudian",72,265,"Va por el lado del oud y el ámbar, más árabe que el Xerjoff. Más inspirado que clon."],
+["alexandria2","amethyst",65,552,"Mismo estilo de oud especiado. Ninguno es una copia exacta."],
+["accento","philoscentro",76,294,"Comparten piña, jacinto e iris. El clon de Maison Alhambra del Accento."],
+["torino21","aromatix",74,850,"Mismo perfil de menta y lima. Abre menos brillante, pero la forma es parecida."],
+["torino21","nerolicanvas",70,194,"Estilo Torino21 con un giro floral de neroli."],
+["morethanwords","oudmood",66,292,"El Oud Mood también se compara con el More Than Words."],
+["morethanwords","amethyst",68,265,"Comparten rosa, oud y pachulí."],
+["erbapura","philospura",78,698,"Comparten naranja, frutas y vainilla. Hay quien dice que es la mejor alternativa al Erba Pura."]
+];
+const FC={'floral':'#F4A6C6','frutal':'#F28C6B','frutal amaderado':'#9CBF5A','amaderado':'#A8754A','ambarado':'#E7B23E','gourmand':'#D98A4E','especiado':'#E0674A','dulce':'#F08BB4','fresco':'#6FC3B0','cítrico':'#F2D04B','acuático':'#5AB6E0'};
+const G={dulce:['gourmand','dulce','ambarado'],amaderado:['amaderado','frutal amaderado'],fresco:['cítrico','acuático','fresco'],especiado:['especiado'],floral:['floral','frutal']};
+const GN={dulce:'dulces',amaderado:'amaderados',fresco:'frescos',especiado:'especiados',floral:'florales o frutales'};
+const grp=f=>Object.keys(G).find(k=>G[k].includes(f));
+const byId=Object.fromEntries(P.map(x=>[x.id,x]));
+P.forEach((x,i)=>x.sh=[...x.id].reduce((a,c)=>a+c.charCodeAt(0),0)%4);
+const $=s=>document.querySelector(s);
+const money=v=>'$'+v.toLocaleString('es-AR');
+const pm=x=>(x.est?'≈ ':'')+money(x.p);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* frasco genérico: forma según el perfume, líquido según la familia, tapa según la categoría */
+/* fotos reales con licencia libre (Pexels / Unsplash), recortadas al cuadrado */
+const PH={"adgprofumo":"https://www.pexels.com/photo/31847826/","ombreleather":"https://www.pexels.com/photo/34143831/","blackopium":"https://www.pexels.com/photo/28471438/","linterdit":"https://www.pexels.com/photo/32630378/","bloom":"https://www.pexels.com/photo/34660878/","naxos":"https://www.pexels.com/photo/29255492/","gentleman":"https://www.pexels.com/photo/39591735/","fahrenheit":"https://www.pexels.com/photo/35624038/","hommeintense":"https://www.pexels.com/photo/35823538/","eros":"https://www.pexels.com/photo/28460123/","olympea":"https://www.pexels.com/photo/32630379/","yara":"https://www.pexels.com/photo/31612020/","bleu":"https://www.pexels.com/photo/11122042/","erosflame":"https://www.pexels.com/photo/8516275/","sauvageedt":"https://www.pexels.com/photo/37523398/","sauvageedp":"https://unsplash.com/photos/d5fb453bb978","lightbluewomen":"https://www.pexels.com/photo/30233103/"};
+function bottle(x,h){
+ if(PH[x.id]){const w=Math.round(h*0.82);return `<img class="btl ph" src="img/${x.id}.webp" width="${w}" height="${h}" alt="${esc(x.n)}" loading="lazy" style="width:${w}px;height:${h}px;object-fit:cover;border-radius:${Math.max(8,h/7|0)}px">`}
+ const liq=FC[x.f]||'#C9B8FF',cap=x.c==='Nicho'?'#1B1033':x.c==='Árabe'?'#D4A537':'#C9CCD6';
+ const bodies=['<circle cx="40" cy="72" r="30"/>','<rect x="12" y="36" width="56" height="70" rx="14"/>','<rect x="20" y="34" width="40" height="72" rx="9"/>','<path d="M24 36h32l14 18v36l-14 16H24L10 90V54z"/>'];
+ const caps=x.c==='Árabe'?`<rect x="32" y="20" width="16" height="12" rx="2" fill="${cap}"/><circle cx="40" cy="14" r="9" fill="${cap}"/><circle cx="40" cy="4" r="3" fill="${cap}"/>`
+  :x.c==='Nicho'?`<rect x="28" y="6" width="24" height="26" rx="3" fill="${cap}"/>`:`<rect x="31" y="8" width="18" height="24" rx="8" fill="${cap}"/>`;
+ return `<svg class="btl" viewBox="0 0 80 110" width="${h*80/110|0}" height="${h}" aria-hidden="true">${caps}<rect x="35" y="30" width="10" height="8" fill="${cap}" opacity=".7"/><g fill="${liq}">${bodies[x.sh]}</g><g fill="#fff" opacity=".35"><rect x="${x.sh===0?22:x.sh===3?18:x.sh===2?25:18}" y="${x.sh===0?56:46}" width="6" height="${x.sh===0?30:44}" rx="3"/></g><rect x="30" y="${x.sh===0?66:62}" width="20" height="16" rx="3" fill="#fff" opacity=".55"/></svg>`;
+}
+
+let st={user:null,col:[],myVotes:{}};
+try{const s=JSON.parse(localStorage.getItem('olfi')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('olfi',JSON.stringify(st))}catch(e){}};
+const VB={};L.forEach(l=>VB[l[0]+'|'+l[1]]={sum:l[2]*l[3],n:l[3]});
+const key=(a,b)=>VB[a+'|'+b]?a+'|'+b:b+'|'+a;
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
+const simCol=v=>v>=85?'var(--sa)':v>=70?'var(--sm)':'var(--sb)';
+
+/* Buscar */
+let cur=null,filt='Todos',onlyCheap=false,sort='sim';
+/* distancia de edición con transposiciones (para tolerar errores de tipeo) */
+function dist(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+const tol=w=>w.length>=7?2:w.length>=4?1:0;
+const words=s=>norm(s).replace(/&/g,' y ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+/* "cómo suena": para que "pol" encuentre "Paul", "shanel" a "Chanel", "versache" a "Versace" */
+const ph=w=>w.replace(/oo/g,'u').replace(/eau|au|ou/g,'o').replace(/ph/g,'f').replace(/sch|sh|ch/g,'s').replace(/c([ei])/g,'s$1').replace(/qu|q|c|k/g,'k').replace(/z/g,'s').replace(/y/g,'i').replace(/v/g,'b').replace(/w/g,'u').replace(/h/g,'').replace(/(.)\1+/g,'$1').replace(/(.{2,})(es|s|e)$/,'$1');
+/* apodos y siglas que usa la gente */
+const ALIAS=[['ysl','yves saint laurent'],['san loran','yves saint laurent'],['saint laurent','yves saint laurent'],['jpg','jean paul gaultier'],['gaultier','jean paul gaultier'],['gotier','jean paul gaultier'],['gautier','jean paul gaultier'],
+ ['ch','carolina herrera'],['herrera','carolina herrera'],['erera','carolina herrera'],['d g','dolce gabbana'],['dg','dolce gabbana'],['dolce y gabbana','dolce gabbana'],['ga','giorgio armani'],['tf','tom ford'],['pdm','parfums de marly'],['de marly','parfums de marly'],['mfk','maison francis kurkdjian'],['kurkjian','kurkdjian'],
+ ['ah','al haramain'],['haramain','al haramain'],['ma','maison alhambra'],['alhambra','maison alhambra'],['fa','french avenue'],['adg','acqua di gio'],['aqua di gio','acqua di gio'],['acqua de gio','acqua di gio'],['aqua de gio','acqua di gio'],['agua de gio','acqua di gio'],
+ ['one million','1 million'],['un millon','1 million'],['1 millon','1 million'],['million','1 million'],['br540','baccarat rouge 540'],['br 540','baccarat rouge 540'],['baccarat','baccarat rouge'],['bacarat','baccarat rouge'],['cdnim','club de nuit intense man'],['cdn','club de nuit'],['club de noche','club de nuit'],
+ ['bdc','bleu de chanel'],['blue de chanel','bleu de chanel'],['blu de chanel','bleu de chanel'],['sw you','stronger with you'],['swy','stronger with you'],['le mal','le male'],['nine pm','9pm'],['9 pm','9pm'],['doscientos doce','212'],['ultra male','le male'],['paco','paco rabanne'],['rabanne','paco rabanne'],['ck','calvin klein']];
+const ALIASR=ALIAS.map(([a,b])=>[new RegExp('(^| )'+a.replace(/ /g,' +')+'(?= |$)'),b]);
+const expand=q=>{let s=' '+words(q).join(' ')+' ';s=s.trim();for(const[r,b]of ALIASR){if(r.test(s)&&!s.includes(b)){s=s.replace(r,'$1'+b);}}return s};
+P.forEach(x=>{const t=x.n+' '+x.b;x._h=norm(t);x._w=words(t);x._p=x._w.map(ph);x._c=x._w.join('');x._pc=x._p.join('')});
+/* cuánto le erra un término a un perfume (0 = coincide) */
+function tokScore(t,ws,ps){let best=9;const tp=ph(t);for(let i=0;i<ws.length;i++){const w=ws[i],p=ps[i];if(w.startsWith(t)||(tp.length>=2&&p.startsWith(tp)))return 0;if(tp===p)return 0;const k=tol(t);if(k){const dd=Math.min(dist(t,w),dist(tp,p),t.length<w.length?dist(t,w.slice(0,t.length)):9);if(dd<=k&&dd<best)best=dd}}return best}
+const findAll=q=>{const raw=norm(q.trim());if(!raw)return[];const qn=expand(q);if(!qn)return[];
+ let ex=P.filter(x=>x._h.includes(raw)||x._h.includes(qn));if(ex.length)return ex;
+ const qc=qn.replace(/ /g,''),qp=words(qn).map(ph).join('');
+ if(qc.length>=4){ex=P.filter(x=>x._c.includes(qc)||x._pc.includes(qp));if(ex.length)return ex}
+ const ts=words(qn);if(!ts.length)return[];
+ return P.map(x=>{let tot=0;for(const t of ts){const sc=tokScore(t,x._w,x._p);if(sc>2)return null;tot+=sc}return{x,tot}}).filter(Boolean).sort((a,b)=>a.tot-b.tot).map(z=>z.x)};
+const find=q=>findAll(q).slice(0,6);
+/* marca que coincide con lo buscado (si hay una sola) */
+const BRANDS=[...new Set(P.map(x=>x.b))];
+const BW=Object.fromEntries(BRANDS.map(b=>{const w=words(b);return[b,{w,p:w.map(ph)}]}));
+const brandOf=q=>{const raw=norm(q.trim());if(raw.length<2)return null;const qn=expand(q);let bs=BRANDS.filter(b=>norm(b).includes(qn)||(raw.length>=3&&norm(b).includes(raw)));
+ if(!bs.length){const ts=words(qn);bs=BRANDS.filter(b=>ts.every(t=>tokScore(t,BW[b].w,BW[b].p)<=tol(t)))}
+ if(bs.length!==1)return null;const top=findAll(q)[0];return top&&top.b===bs[0]?bs[0]:null};
+let listQ=null;
+$('#q').addEventListener('input',e=>{const v=e.target.value,all=findAll(v),r=all.slice(0,6),s=$('#sug'),br=brandOf(v);
+ const more=(all.length>6||(br&&all.length>1))?`<button type="button" class="all" data-all="1">${br?`Ver los ${all.length} perfumes de ${esc(br)}`:`Ver los ${all.length} resultados`} →</button>`:'';
+ s.innerHTML=(r.map(x=>`<button type="button" data-id="${x.id}">${bottle(x,40)}<span class="nm"><b>${esc(x.n)}</b><small>${esc(x.b)}</small></span><span class="tag t-${x.c}">${x.c}</span></button>`).join('')+more)||'<div class="empty">No lo encontramos todavía.</div>';s.style.display=v.trim()?'block':'none'});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&findAll(e.target.value).length>1){e.preventDefault();showList(e.target.value)}});
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)return showList($('#q').value);pick(b.dataset.id)});
+function showList(q){listQ=q.trim();cur=null;$('#sug').style.display='none';renderRes();$('#res').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderList(){
+ const br=brandOf(listQ),all=findAll(listQ).map(x=>{const a=alts(x.id);return{x,n:a.length,best:a.length?Math.max(...a.map(z=>z.sim)):0}});
+ all.sort((a,b)=>b.n-a.n||a.x.n.localeCompare(b.x.n));
+ $('#res').innerHTML=`<button type="button" class="back" data-home="1">← Volver al inicio</button>
+ <div class="sec"><h3>${br?esc(br):'“'+esc(listQ)+'”'}</h3><span class="cnt">${all.length} perfume${all.length===1?'':'s'}</span></div>
+ <div class="list">${all.map(({x,n,best})=>`<button type="button" class="lrow" data-pick="${x.id}">${bottle(x,52)}<span class="nm"><b>${esc(x.n)}</b><small>${esc(x.b)} · ${pm(x)}</small></span><span class="lr"><span class="tag t-${x.c}">${x.c}</span><small>${n?`${n} parecido${n===1?'':'s'} · hasta ${best}%`:'Sin parecidos aún'}</small></span></button>`).join('')}</div>`;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('#sug').style.display='none'});
+function pick(id){listQ=null;cur=id;filt='Todos';onlyCheap=false;$('#q').value=byId[id].n;$('#sug').style.display='none';renderRes();$('#res').scrollIntoView({behavior:'smooth',block:'start'})}
+function alts(id){return L.filter(l=>l[0]===id||l[1]===id).map(l=>{const o=l[0]===id?l[1]:l[0],k=key(l[0],l[1]),v=VB[k];return{x:byId[o],sim:Math.round(v.sum/v.n),n:v.n,d:l[4],k}})}
+const BCOUNT=Object.entries(P.reduce((a,x)=>(a[x.b]=(a[x.b]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+let showAllBrands=false;
+const DEALS=(()=>{const best={};L.forEach(l=>{let a=byId[l[0]],b=byId[l[1]];if(!a||!b)return;if(a.p<b.p)[a,b]=[b,a];const v=VB[key(l[0],l[1])],sim=Math.round(v.sum/v.n);if(sim<75||b.c!=='Árabe')return;const save=Math.round((1-b.p/a.p)*100);if(!best[a.id]||best[a.id].save<save)best[a.id]={o:a,c:b,save,sim}});return Object.values(best).sort((x,y)=>y.save-x.save).slice(0,10)})();
+$('#stats').textContent=`${P.length} perfumes · ${L.length} comparaciones · ${BRANDS.length} marcas`;
+function renderRes(){
+ const r=$('#res');
+ if(!cur&&listQ)return renderList();
+ if(!cur){
+  r.innerHTML=`<div class="sec"><h3>Lo más buscado</h3></div><div class="rail">${['br540','aventus','delina','ofg','layton','blackopium','angels','goodgirl'].map(i=>{const x=byId[i],a=alts(i)[0];return `<button type="button" class="pop" data-pick="${i}">${bottle(x,96)}<span class="tag t-${x.c}">${x.c}</span><b>${esc(x.n)}</b><small>${a?'Gemelo al '+a.sim+'%':esc(x.b)}</small></button>`}).join('')}</div>
+  <div class="sec"><h3>Mayor ahorro</h3><small style="color:var(--suave)">Gemelos de 75% o más</small></div><div class="rail">${DEALS.map(d=>`<button type="button" class="deal" data-pick="${d.o.id}"><span class="pair">${bottle(d.o,64)}<i>→</i>${bottle(d.c,64)}</span><b>${esc(d.o.n)}</b><small>${esc(d.c.n)} · ${esc(d.c.b)}<br>${pm(d.c)} en vez de ${pm(d.o)}</small><span class="big">Ahorrás ${d.save}%</span></button>`).join('')}</div>
+  <div class="sec"><h3>Explorá por marca</h3><small style="color:var(--suave)">${BRANDS.length} marcas</small></div><div class="brands">${BCOUNT.slice(0,showAllBrands?999:14).map(([b,n])=>`<button type="button" class="bchip" data-brand="${esc(b)}">${esc(b)}<span>${n}</span></button>`).join('')}${!showAllBrands&&BCOUNT.length>14?`<button type="button" class="bchip" data-morebrands="1">Ver todas →</button>`:''}</div>
+  <div class="sec"><h3>Cómo funciona</h3></div><div class="how"><div><b>1</b>Buscás el perfume que te gusta</div><div><b>2</b>Ves los más parecidos</div><div><b>3</b>Elegís y ahorrás</div></div>`;return}
+ const o=byId[cur];
+ let a=alts(cur).filter(z=>filt==='Todos'||z.x.c===filt).filter(z=>!onlyCheap||z.x.p<o.p);
+ a.sort((m,n)=>sort==='sim'?n.sim-m.sim:m.x.p-n.x.p);
+ r.innerHTML=`<button type="button" class="back" data-home="1">← Volver al inicio</button>
+ <div class="orig">${bottle(o,110)}<div><span class="tag t-${o.c}">${o.c}</span><h2>${esc(o.n)}</h2><div class="meta">${esc(o.b)} · ${pm(o)}</div><div class="meta">${o.d} h · proyección ${o.pr}</div><div class="notes">${o.no.map(n=>`<span>${esc(n)}</span>`).join('')}</div><br><button type="button" class="btn b2 ocomp" data-buy="${o.id}">Dónde comprarlo</button>${phCredit(o.id)}</div></div>
+ <div class="chips">${['Todos','Diseñador','Nicho','Árabe'].map(c=>`<button type="button" class="chip ${filt===c?'on':''}" data-f="${c}">${c==='Todos'?'Todas':c}</button>`).join('')}<button type="button" class="chip ${onlyCheap?'on':''}" data-cheap="1">Solo más baratos</button></div>
+ <div class="sec"><h3>${a.length} parecido${a.length===1?'':'s'}</h3><select id="sort" aria-label="Ordenar"><option value="sim" ${sort==='sim'?'selected':''}>Más parecidos</option><option value="p" ${sort==='p'?'selected':''}>Más baratos</option></select></div>
+ ${a.length?a.map(z=>card(z,o)).join(''):`<div class="empty">No hay alternativas con estos filtros.<br><br><button type="button" class="btn b2" data-propose="1">¿Conocés una? Proponela</button></div>`}`;
+}
+function card(z,o){
+ const x=z.x,diff=Math.round((1-x.p/o.p)*100),mv=st.myVotes[z.k];
+ return `<article class="card"><div class="hd">${bottle(x,92)}<div><span class="tag t-${x.c}">${x.c}</span><h4 style="margin-top:6px">${esc(x.n)}</h4><div class="br">${esc(x.b)}</div><div class="facts"><span class="pr">${pm(x)}</span>${diff>0?`<span class="save">Ahorrás ${diff}%</span>`:`<span class="more">${-diff}% más caro</span>`}</div></div></div>
+ <div class="sim"><b style="color:${simCol(z.sim)}">${z.sim}%</b><div class="track"><i style="width:${z.sim}%;background:${simCol(z.sim)}"></i></div><span class="votes">${z.n.toLocaleString('es-AR')} votos</span></div>
+ <p class="desc">${esc(z.d)}</p>
+ <div class="facts"><span>Dura ${x.d} h</span><span>Proyección ${x.pr}</span><span>${esc(x.f)}</span></div>
+ <div class="acts"><button type="button" class="btn b1" data-buy="${x.id}">Dónde comprarlo</button><button type="button" class="btn b2" data-vt="${z.k}">${mv?'Votaste: '+mv+'%':'¿Lo probaste? Votá'}</button></div>
+ <div class="vote" id="vt-${z.k.replace('|','-')}">${[[95,'Casi igual'],[80,'Bastante'],[60,'Algo'],[35,'Poco']].map(([v,t])=>`<button type="button" class="chip" data-vk="${z.k}" data-vv="${v}">${t}</button>`).join('')}</div></article>`;
+}
+$('#res').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.pick)return pick(t.dataset.pick);
+ if(t.dataset.brand)return showList(t.dataset.brand);
+ if(t.dataset.morebrands){showAllBrands=true;return renderRes()}
+ if(t.dataset.home){cur=null;listQ=null;$('#q').value='';renderRes();return window.scrollTo(0,0)}
+ if(t.dataset.f){filt=t.dataset.f;return renderRes()}
+ if(t.dataset.cheap){onlyCheap=!onlyCheap;return renderRes()}
+ if(t.dataset.buy)return openBuy(t.dataset.buy);
+ if(t.dataset.propose)return needUser('Para proponer una alternativa necesitás una cuenta.',()=>toast('¡Gracias! Tu propuesta queda para revisar.'));
+ if(t.dataset.vt)return needUser('Para votar necesitás una cuenta. Así evitamos votos inflados.',()=>$('#vt-'+t.dataset.vt.replace('|','-')).classList.toggle('on'));
+ if(t.dataset.vk){const k=t.dataset.vk,v=+t.dataset.vv,b=VB[k],old=st.myVotes[k];if(old){b.sum-=old;b.n--}b.sum+=v;b.n++;st.myVotes[k]=v;save();toast('¡Voto registrado! El % se actualizó.');renderRes();renderAcc()}
+});
+$('#res').addEventListener('change',e=>{if(e.target.id==='sort'){sort=e.target.value;renderRes()}});
+
+/* ===== Tiendas ("Dónde comprarlo") =====
+ Para sumar una tienda que aceptó: agregar un objeto a TIENDAS.
+  n: nombre · zona · envio · wa: WhatsApp con código de país (ej. 5491122334455) · ig: usuario sin @ · web: link
+  marcas: marcas que vende ('*' = todas) · ids: perfumes puntuales (opcional) · fotos: true si nos cedió fotos
+ Para usar una foto de una tienda: PH[idPerfume]='tienda:'+idTienda y poner img/<idPerfume>.webp */
+const TIENDAS=[
+];
+const tById=Object.fromEntries(TIENDAS.map(t=>[t.id,t]));
+const tiendasDe=x=>TIENDAS.filter(t=>(t.ids||[]).includes(x.id)||(t.marcas||[]).includes('*')||(t.marcas||[]).includes(x.b)).sort((a,b)=>((b.ids||[]).includes(x.id))-((a.ids||[]).includes(x.id)));
+function phCredit(id){const v=PH[id];if(!v)return'';
+ if(v.startsWith('tienda:')){const t=tById[v.slice(7)];if(!t)return'';const h=t.ig?'https://instagram.com/'+t.ig:t.web||'';return h?`<a class="phc" href="${esc(h)}" target="_blank" rel="noopener">Foto: ${esc(t.n)}</a>`:`<span class="phc">Foto: ${esc(t.n)}</span>`}
+ return `<a class="phc" href="${v}" target="_blank" rel="noopener">Foto: ${v.includes('unsplash')?'Unsplash':'Pexels'} (licencia libre)</a>`}
+function openBuy(id){const x=byId[id],ts=tiendasDe(x),avisado=(st.notify||[]).includes(id);
+ const msg=encodeURIComponent(`¡Hola! Te encontré en Olfi. ¿Tenés el ${x.n} de ${x.b}? ¿A qué precio?`);
+ $('#buyBody').innerHTML=`<div class="buyhd">${bottle(x,70)}<div><h3 id="bt" style="margin:0">${esc(x.n)}</h3><small>${esc(x.b)} · ${pm(x)}</small></div></div>
+ ${ts.length?`<p style="color:var(--suave);margin:0 0 8px">${ts.length===1?'1 tienda que lo puede tener':ts.length+' tiendas que lo pueden tener'}:</p><div class="tlist">${ts.map(t=>`<div class="tienda"><b>${esc(t.n)}</b>${t.fotos?'<span class="ok">Aliada de Olfi</span>':''}<small>${[t.zona,t.envio].filter(Boolean).map(esc).join(' · ')}</small><div class="tb">${t.wa?`<a class="btn b1" href="https://wa.me/${esc(t.wa)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`:''}${t.ig?`<a class="btn b2" href="https://instagram.com/${esc(t.ig)}" target="_blank" rel="noopener">Instagram</a>`:''}${t.web?`<a class="btn b2" href="${esc(t.web)}" target="_blank" rel="noopener">Web</a>`:''}</div></div>`).join('')}</div><p style="font-size:12px;color:var(--suave);margin:-6px 0 14px">Consultá stock y precio con la tienda. Olfi no vende perfumes.</p>`
+ :`<div class="noshop"><b>Todavía no tenemos tiendas para este perfume</b>Estamos sumando tiendas y vendedores de todo el país. Si querés, te avisamos cuando haya una.<br><button type="button" class="btn ${avisado?'b2':'b1'}" id="bNotify" style="margin-top:12px">${avisado?'✓ Te vamos a avisar':'Avisame cuando haya'}</button></div>`}
+ <div class="sell"><h4>¿Vendés perfumes?</h4><p>Sumá tu tienda gratis y aparecé acá cuando alguien busque lo que vendés.</p>
+ <form id="fSell"><input id="sn" placeholder="Nombre de la tienda" required><input id="sc" placeholder="Tu Instagram o WhatsApp" required><button class="btn b2 full" type="submit">Quiero sumar mi tienda</button></form></div>
+ <button class="btn b1 full" type="button" id="bClose" style="margin-top:12px">Cerrar</button>`;
+ $('#mBuy').classList.add('on');
+ $('#bClose').onclick=()=>$('#mBuy').classList.remove('on');
+ const bn=$('#bNotify');if(bn)bn.onclick=()=>needUser('Para avisarte necesitamos tu cuenta.',()=>{st.notify=[...new Set([...(st.notify||[]),id])];save();toast('Listo, te avisamos cuando haya tienda para '+x.n+'.');openBuy(id)});
+ $('#fSell').onsubmit=e=>{e.preventDefault();st.leads=[...(st.leads||[]),{n:$('#sn').value.trim(),c:$('#sc').value.trim(),p:id}];save();$('#mBuy').classList.remove('on');toast('¡Gracias! Te contactamos para sumar tu tienda. (En el prototipo no se envía nada.)')};
+}
+
+/* Login simulado */
+let after=null;
+function needUser(why,fn){if(st.user)return fn();after=fn;$('#lwhy').textContent=why;$('#mLogin').classList.add('on')}
+function login(name,mail){st.user={name,mail};save();$('#mLogin').classList.remove('on');refreshWho();toast('¡Hola, '+name.split(' ')[0]+'!');renderCol();renderAcc();if(after){const f=after;after=null;f()}}
+$('#gLogin').onclick=()=>login('Usuario de Google','usuario@gmail.com');
+$('#fLogin').addEventListener('submit',e=>{e.preventDefault();login($('#lname').value.trim()||'Perfumero',$('#lmail').value.trim())});
+$('#lClose').onclick=()=>{after=null;$('#mLogin').classList.remove('on')};
+function refreshWho(){$('#who').textContent=st.user?st.user.name.split(' ')[0]:'Ingresar'}
+$('#who').onclick=()=>st.user?go('cuenta'):needUser('Guardá tu colección, votá similitudes y recibí recomendaciones.',()=>{});
+
+/* Mi colección */
+const share=(l,fn)=>{const c={};l.forEach(x=>{const k=fn(x);c[k]=(c[k]||0)+1});return c};
+const bars=(c,t,lb)=>Object.keys(lb).map(k=>{const pc=Math.round((c[k]||0)/t*100);return `<div class="row"><span>${lb[k]}</span><div class="track"><i style="width:${pc}%"></i></div><span>${pc}%</span></div>`}).join('');
+function recs(test,mine,why){
+ const my=new Set(mine.flatMap(x=>x.no));
+ return P.filter(x=>!st.col.includes(x.id)&&test(x)).map(x=>({x,sh:x.no.filter(n=>my.has(n))})).sort((a,b)=>b.sh.length-a.sh.length||a.x.p-b.x.p).slice(0,3)
+ .map(({x,sh})=>`<div class="rec">${bottle(x,52)}<div><b>${esc(x.n)}</b><small>${esc(x.b)} · ${pm(x)}</small><small class="why">${sh.length?'Tiene '+esc(sh.slice(0,2).join(' y '))+', que ya te gusta':esc(why)}</small></div><span class="tag t-${x.c}">${x.c}</span></div>`).join('');
+}
+function insights(mine){
+ const t=mine.length,se=share(mine,x=>x.s),gr=share(mine,x=>grp(x.f)),oc=share(mine,x=>x.o),out=[],notes={};
+ mine.forEach(x=>x.no.forEach(n=>notes[n]=(notes[n]||0)+1));
+ if((se.verano||0)/t>=.4&&!se.invierno)out.push(['Tenés muchos perfumes de verano','¿Sumamos algo para el frío? Estos son ideales para invierno:',x=>x.s==='invierno','Ideal para invierno']);
+ if((se.invierno||0)/t>=.5&&!se.verano)out.push(['Tu colección es muy de invierno','Para el calor te vendría bien algo fresco:',x=>x.s==='verano'||grp(x.f)==='fresco','Fresco para el verano']);
+ const top=Object.entries(notes).sort((a,b)=>b[1]-a[1])[0];
+ if(top&&top[1]>=2&&!gr.amaderado)out.push([`Muchos de tus perfumes tienen ${top[0]}`,'Estaría bueno sumar algo más amaderado para variar:',x=>grp(x.f)==='amaderado','Amaderado para variar']);
+ const dom=Object.entries(gr).sort((a,b)=>b[1]-a[1])[0];
+ if(dom&&dom[1]/t>=.5&&dom[0]!=='fresco'&&!gr.fresco&&!out.some(o=>o[0].includes('invierno')))out.push([`Casi todos tus perfumes son ${GN[dom[0]]}`,'No tenés ninguno fresco. Para el día o el calor, probá:',x=>grp(x.f)==='fresco','Fresco y versátil']);
+ if(!oc.noche)out.push(['No tenés nada para la noche','Para salir o una cita, estos tienen más presencia:',x=>x.o==='noche','Ideal para la noche']);
+ if(!oc['día']&&!oc.todo)out.push(['Te falta uno para el día a día','Algo más liviano para la oficina o la facu:',x=>x.o!=='noche','Liviano para el día']);
+ return out.map(([h,p,test,why])=>`<div class="tip"><h4>${esc(h)}</h4><p>${esc(p)}</p>${recs(test,mine,why)}</div>`).join('')||'<div class="tip"><h4>¡Colección muy equilibrada!</h4><p>Tenés de todo un poco. Sumá más perfumes y afinamos las recomendaciones.</p></div>';
+}
+function renderCol(){
+ const b=$('#colBody');
+ if(!st.user){b.innerHTML=`<div class="lock">${bottle(byId.khamrah,90)}${bottle(byId.adg,76)}${bottle(byId.aventus,84)}<h3>Armá tu estante</h3><p>Creá una cuenta gratis para guardar tus perfumes y recibir recomendaciones.</p><button type="button" class="btn b1" id="colLogin">Crear cuenta</button></div>`;
+  b.querySelectorAll('.lock .btl').forEach(s=>s.style.display='inline-block');$('#colLogin').onclick=()=>needUser('Creá tu cuenta para guardar tu colección.',()=>{});return}
+ const mine=st.col.map(i=>byId[i]).filter(Boolean),t=mine.length;
+ b.innerHTML=`<div class="acts" style="margin:0"><button type="button" class="btn b1" id="addBtn">+ Agregar perfume</button>${t?'':'<button type="button" class="btn b2" id="demoBtn">Cargar colección de ejemplo</button>'}</div>
+ ${t?`<div class="shelf">${mine.map(x=>`<div class="mi">${bottle(x,78)}<b>${esc(x.n)}</b><small>${esc(x.b)}</small><button type="button" class="x" data-rm="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}</div>`:''}
+ ${t<2?`<p class="empty">${t?'Agregá al menos 2 perfumes para ver el análisis.':'Tu estante está vacío. Agregá los perfumes que tenés.'}</p>`:`
+ <div class="prof"><h3>El perfil de tu colección</h3>
+ <h5>Por estación</h5>${bars(share(mine,x=>x.s),t,{verano:'Verano',invierno:'Invierno',todo:'Todo el año'})}
+ <h5>Por familia</h5>${bars(share(mine,x=>grp(x.f)),t,{dulce:'Dulce',amaderado:'Amaderado',fresco:'Fresco',especiado:'Especiado',floral:'Floral/frutal'})}
+ <h5>Por ocasión</h5>${bars(share(mine,x=>x.o),t,{'día':'Día',noche:'Noche',todo:'Cualquiera'})}</div>
+ <div class="sec"><h3>Lo que le falta a tu colección</h3></div>${insights(mine)}`}`;
+ $('#addBtn').onclick=openAdd;
+ const d=$('#demoBtn');if(d)d.onclick=()=>{st.col=['adg','lightblue','hawas','ninepm'];save();renderCol();renderAcc()};
+}
+$('#colBody').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){st.col=st.col.filter(i=>i!==r.dataset.rm);save();renderCol();renderAcc()}});
+function openAdd(){$('#aq').value='';renderAdd();$('#mAdd').classList.add('on');setTimeout(()=>$('#aq').focus(),50)}
+function renderAdd(){const q=$('#aq').value,list=q.trim()?find(q):P.slice(0,8);$('#alist').innerHTML=list.map(x=>{const has=st.col.includes(x.id);return `<div class="ai">${bottle(x,44)}<div><b>${esc(x.n)}</b><small>${esc(x.b)}</small></div><button type="button" class="btn ${has?'b2':'b1'}" data-add="${x.id}">${has?'Agregado':'Agregar'}</button></div>`}).join('')||'<p class="empty">No lo encontramos todavía.</p>'}
+$('#aq').addEventListener('input',renderAdd);
+$('#alist').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;const id=a.dataset.add;st.col=st.col.includes(id)?st.col.filter(i=>i!==id):[...st.col,id];save();renderAdd()});
+$('#aClose').onclick=()=>{$('#mAdd').classList.remove('on');renderCol();renderAcc()};
+
+/* Cuenta */
+function renderAcc(){
+ const b=$('#accBody');
+ if(!st.user){b.innerHTML=`<h1>Tu cuenta</h1><div class="lock"><h3>Todavía no ingresaste</h3><p>Podés buscar sin cuenta. Para guardar tu colección y votar, registrate.</p><button type="button" class="btn b1" id="accLogin">Ingresar o registrarme</button></div>`;$('#accLogin').onclick=()=>needUser('Guardá tu colección, votá similitudes y recibí recomendaciones.',()=>{});return}
+ b.innerHTML=`<h1>Hola, ${esc(st.user.name.split(' ')[0])}</h1><p style="color:var(--suave);margin:0">${esc(st.user.mail)}</p>
+ <div class="stat"><div><b>${st.col.length}</b><span>perfumes</span></div><div><b>${Object.keys(st.myVotes).length}</b><span>votos</span></div><div><b>0</b><span>deseados</span></div></div>
+ <div class="tip"><h4>Olfi Premium (próximamente)</h4><p>Alertas cuando baja el precio de un perfume, lista de deseos y recomendaciones más finas.</p></div>
+ <button type="button" class="btn b2 full" id="logout">Cerrar sesión</button>`;
+ $('#logout').onclick=()=>{st={user:null,col:[],myVotes:{}};save();refreshWho();renderCol();renderAcc();toast('Cerraste sesión.')};
+}
+
+/* Navegación */
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('on');if(m.id==='mAdd'){renderCol();renderAcc()}}}));
+refreshWho();renderRes();renderCol();renderAcc();
+}
+</script>
+</body>
+</html>
