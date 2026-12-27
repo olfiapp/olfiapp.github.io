@@ -232,6 +232,67 @@ nav button.on{color:var(--vio);background:var(--viosu)}
 <div class="modal" id="mBuy" role="dialog" aria-modal="true" aria-labelledby="bt">
  <div class="sheet" id="buyBody"></div>
 </div>
+<style>
+/* Gemelo de la semana */
+.wk{background:linear-gradient(150deg,var(--vio),#3b1fa3);color:#fff;border-radius:28px;padding:18px;margin:22px 0 4px;position:relative;overflow:hidden}
+.wk .lbl{display:inline-flex;align-items:center;gap:6px;background:var(--lima);color:var(--fija);font-weight:800;font-size:12px;letter-spacing:.06em;border-radius:999px;padding:4px 10px}
+.wk .dt{font-size:12px;opacity:.75;margin-left:8px}
+.wk .pr2{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:14px 0 6px}
+.wk .pr2 .btl{background:#ffffff1f;border-radius:18px;padding:6px}
+.wk .pr2 i{font-style:normal;font-weight:800;font-size:22px;padding-bottom:40px;color:var(--lima)}
+.wk h3{font-size:24px;font-weight:800;line-height:1.1;margin:6px 0 2px}
+.wk .sub{font-size:14px;opacity:.9}
+.wk .kp{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.wk .kp span{background:#ffffff26;border-radius:12px;padding:6px 10px;font-size:13px}
+.wk .kp b{display:block;font-size:17px}
+.wk .acts .b1{background:var(--lima);color:var(--fija)}.wk .acts .b2{background:#ffffff26;color:#fff}
+.btn.bs{min-height:40px;padding:8px 14px;font-size:14px}
+.game{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sup);border:1px solid var(--linea);border-radius:24px;padding:16px;margin-top:12px;color:inherit;font:inherit;cursor:pointer}
+.game .gi{flex:none;width:56px;height:56px;border-radius:18px;background:var(--chicle);display:flex;align-items:center;justify-content:center;font-size:28px}
+.game b{display:block;font-size:17px}.game small{color:var(--suave);font-size:14px}
+/* Ficha */
+.fhd{display:flex;gap:16px;align-items:center}
+.fhd h3{margin:6px 0 2px!important;font-size:24px!important;line-height:1.1}
+.fhd small{display:block;color:var(--suave)}
+.fbox{background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:14px 16px;margin-top:12px}
+.fbox h5{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);font-weight:700;margin:0 0 10px}
+.mtr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.mtr .track i{background:var(--vio)}.mtr span:last-child{text-align:right;color:var(--suave);font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{font-size:13px;font-weight:500;border-radius:999px;padding:5px 11px;background:var(--fondo);border:1.5px solid var(--linea);color:var(--suave)}
+.pills span.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpis div{background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:10px;text-align:center}
+.kpis b{display:block;font-size:19px;font-weight:800;color:var(--vio)}.kpis span{font-size:12px;color:var(--suave)}
+.frel{display:flex;align-items:center;gap:10px;width:100%;background:var(--fondo);border:1px solid var(--linea);border-radius:16px;padding:8px 10px;margin-top:8px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.frel>div{flex:1;min-width:0}.frel small{display:block;color:var(--suave);font-size:13px}
+.frel .s{font-weight:800;font-size:16px}
+/* Comparar */
+.cbar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:436px;bottom:88px;z-index:9;background:var(--tinta);color:var(--fondo);border-radius:22px;padding:10px 12px;display:none;align-items:center;gap:8px;box-shadow:0 12px 30px #0004}
+.cbar.on{display:flex}
+.cbar .cl{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto}
+.cbar .cl span{flex:none;background:#ffffff1f;border-radius:999px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.cbar .cl span button{border:0;background:none;color:inherit;margin-left:4px;font-size:15px;padding:0 2px}
+.cbar .go{border:0;border-radius:999px;background:var(--lima);color:var(--fija);font-weight:700;padding:10px 14px;min-height:44px;white-space:nowrap}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:8px}
+.ctab th,.ctab td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--linea);vertical-align:middle}
+.ctab th:first-child,.ctab td:first-child{text-align:left;color:var(--suave);font-weight:600;font-size:12.5px;width:22%}
+.ctab td.best{color:var(--sa);font-weight:800}
+.ctab .nm b{display:block;font-size:14px;line-height:1.15;margin-top:4px}.ctab .nm small{color:var(--suave);font-size:12px}
+/* Quiz */
+.qz .q{background:var(--vio);color:#fff;border-radius:24px;padding:16px;display:flex;gap:14px;align-items:center;margin:8px 0 14px}
+.qz .q .btl{background:#ffffff26;border-radius:16px;padding:6px}
+.qz .q b{display:block;font-size:20px;line-height:1.15}.qz .q small{opacity:.85}
+.qz .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sup);border:2px solid var(--linea);border-radius:18px;padding:10px 12px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer;min-height:64px}
+.qz .opt.ok{border-color:var(--sa);background:#e9f9e1}.qz .opt.no{border-color:#ff4f7a;background:#ffe9ee}
+.qz .opt small{display:block;color:var(--suave);font-size:13px}
+.qz .bar{display:flex;gap:6px;margin:4px 0 0}.qz .bar i{flex:1;height:6px;border-radius:9px;background:var(--viosu)}.qz .bar i.d{background:var(--vio)}
+.qz .res{text-align:center;padding:10px 0}.qz .res b{display:block;font-size:56px;font-weight:800;color:var(--vio)}
+</style>
+<div class="cbar" id="cbar"><div class="cl" id="cbl"></div><button type="button" class="go" id="cgo">Comparar</button></div>
+<div class="modal" id="mFicha" role="dialog" aria-modal="true"><div class="sheet" id="fichaBody"></div></div>
+<div class="modal" id="mCmp" role="dialog" aria-modal="true"><div class="sheet" id="cmpBody"></div></div>
+<div class="modal" id="mQuiz" role="dialog" aria-modal="true"><div class="sheet qz" id="quizBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1037,7 +1098,7 @@ function renderRes(){
  const r=$('#res');
  if(!cur&&listQ)return renderList();
  if(!cur){
-  r.innerHTML=`<div class="sec"><h3>Lo más buscado</h3></div><div class="rail">${['br540','aventus','delina','ofg','layton','blackopium','angels','goodgirl'].map(i=>{const x=byId[i],a=alts(i)[0];return `<button type="button" class="pop" data-pick="${i}">${bottle(x,96)}<span class="tag t-${x.c}">${x.c}</span><b>${esc(x.n)}</b><small>${a?'Gemelo al '+a.sim+'%':esc(x.b)}</small></button>`}).join('')}</div>
+  r.innerHTML=wkCard()+`<div class="sec"><h3>Lo más buscado</h3></div><div class="rail">${['br540','aventus','delina','ofg','layton','blackopium','angels','goodgirl'].map(i=>{const x=byId[i],a=alts(i)[0];return `<button type="button" class="pop" data-pick="${i}">${bottle(x,96)}<span class="tag t-${x.c}">${x.c}</span><b>${esc(x.n)}</b><small>${a?'Gemelo al '+a.sim+'%':esc(x.b)}</small></button>`}).join('')}</div>
   <div class="sec"><h3>Mayor ahorro</h3><small style="color:var(--suave)">Gemelos de 75% o más</small></div><div class="rail">${DEALS.map(d=>`<button type="button" class="deal" data-pick="${d.o.id}"><span class="pair">${bottle(d.o,64)}<i>→</i>${bottle(d.c,64)}</span><b>${esc(d.o.n)}</b><small>${esc(d.c.n)} · ${esc(d.c.b)}<br>${pm(d.c)} en vez de ${pm(d.o)}</small><span class="big">Ahorrás ${d.save}%</span></button>`).join('')}</div>
   <div class="sec"><h3>Explorá por marca</h3><small style="color:var(--suave)">${BRANDS.length} marcas</small></div><div class="brands">${BCOUNT.slice(0,showAllBrands?999:14).map(([b,n])=>`<button type="button" class="bchip" data-brand="${esc(b)}">${esc(b)}<span>${n}</span></button>`).join('')}${!showAllBrands&&BCOUNT.length>14?`<button type="button" class="bchip" data-morebrands="1">Ver todas →</button>`:''}</div>
   <div class="sec"><h3>Cómo funciona</h3></div><div class="how"><div><b>1</b>Buscás el perfume que te gusta</div><div><b>2</b>Ves los más parecidos</div><div><b>3</b>Elegís y ahorrás</div></div>`;return}
@@ -1063,7 +1124,7 @@ function card(z,o){
  <div class="sim"><b style="color:${simCol(z.sim)}">${z.sim}%</b><div class="track"><i style="width:${z.sim}%;background:${simCol(z.sim)}"></i></div><span class="votes">${z.n.toLocaleString('es-AR')} votos</span></div>
  <p class="desc">${esc(z.d)}</p>
  <div class="facts"><span>Dura ${x.d} h</span><span>Proyección ${x.pr}</span><span>${esc(x.f)}</span></div>
- <div class="acts"><button type="button" class="btn b1" data-buy="${x.id}">Dónde comprarlo</button><button type="button" class="btn b2" data-vt="${z.k}">${mv?'Votaste: '+mv+'%':'¿Lo probaste? Votá'}</button></div>
+ <div class="acts"><button type="button" class="btn b1" data-buy="${x.id}">Dónde comprarlo</button><button type="button" class="btn b2" data-fi="${x.id}">Ver ficha</button><button type="button" class="btn b2 bs" data-cmp="${x.id}">${(st.cmp||[]).includes(x.id)?'✓ En comparar':'Comparar'}</button><button type="button" class="btn b2" data-vt="${z.k}">${mv?'Votaste: '+mv+'%':'¿Lo probaste? Votá'}</button></div>
  <div class="vote" id="vt-${z.k.replace('|','-')}">${[[95,'Casi igual'],[80,'Bastante'],[60,'Algo'],[35,'Poco']].map(([v,t])=>`<button type="button" class="chip" data-vk="${z.k}" data-vv="${v}">${t}</button>`).join('')}</div></article>`;
 }
 $('#res').addEventListener('click',e=>{
@@ -1177,6 +1238,92 @@ function renderAcc(){
 function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('on');if(m.id==='mAdd'){renderCol();renderAcc()}}}));
+
+/* ===== Gemelo de la semana ===== */
+const WK=(()=>{const d=new Date(),day=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day),sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);
+ const n=Math.floor(mon.getTime()/6048e5),f=x=>x.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][x.getMonth()];
+ const pool=[];L.forEach(l=>{let a=byId[l[0]],b=byId[l[1]];if(!a||!b)return;if(a.p<b.p)[a,b]=[b,a];const v=VB[key(l[0],l[1])],sim=Math.round(v.sum/v.n);if(sim>=78&&b.c==='Árabe'&&a.c!=='Árabe'&&PH[b.id])pool.push({o:a,c:b,sim,save:Math.round((1-b.p/a.p)*100)})});pool.sort((x,y)=>y.sim-x.sim||y.save-x.save);const D2=pool.length>=3?pool:DEALS;return{deal:D2.length?D2[n%D2.length]:null,rng:f(mon)+' – '+f(sun)}})();
+const durPct=x=>Math.min(100,Math.round((x.d||6)/12*100));
+const proyPct=x=>({baja:35,media:65,alta:90}[x.pr]||60);
+const perMl=x=>money(Math.round(x.p/100))+'/ml';
+function wkCard(){const w=WK.deal;if(!w)return'';const o=w.o,c=w.c;
+ return `<section class="wk"><span class="lbl">★ GEMELO DE LA SEMANA</span><span class="dt">${WK.rng}</span>
+ <div class="pr2">${bottle(o,96)}<i>→</i>${bottle(c,120)}</div>
+ <h3>${esc(c.n)}</h3><div class="sub">${esc(c.b)} · huele ${w.sim}% a ${esc(o.n)}</div>
+ <div class="kp"><span><b>${pm(c)}</b>en vez de ${pm(o)}</span><span><b>-${w.save}%</b>de ahorro</span><span><b>${c.d||'–'} h</b>de duración</span></div>
+ <div class="notes">${c.no.slice(0,4).map(n=>`<span>${esc(n)}</span>`).join('')}</div>
+ <div class="acts"><button type="button" class="btn b1" data-fi="${c.id}">Ver ficha</button><button type="button" class="btn b2" data-pick="${o.id}">Todos los gemelos</button></div></section>
+ <button type="button" class="game" data-quiz="1"><span class="gi">🎯</span><span><b>¿Cuál es el gemelo?</b><small>Juego de 5 preguntas. ¿Cuánto sabés de perfumes?</small></span></button>`}
+
+/* ===== Ficha del perfume ===== */
+function openFicha(id){const x=byId[id];if(!x)return;const rel=alts(id).sort((a,b)=>b.sim-a.sim);
+ const isClone=rel.some(z=>z.x.p>x.p),best=rel.filter(z=>z.x.p>x.p).sort((a,b)=>b.sim-a.sim)[0];
+ const qp=best?Math.min(99,Math.round(best.sim*0.6+(1-x.p/best.x.p)*100*0.4)):null;
+ const S=[['verano','Verano'],['invierno','Invierno'],['todo','Todo el año']],O=[['día','Día'],['noche','Noche'],['todo','Todo uso']];
+ $('#fichaBody').innerHTML=`<div class="fhd">${bottle(x,130)}<div><span class="tag t-${x.c}">${x.c}</span><h3>${esc(x.n)}</h3><small>${esc(x.b)}</small><small style="color:var(--tinta);font-weight:700;font-size:18px;margin-top:6px">${pm(x)}</small></div></div>
+ <div class="kpis"><div><b>${perMl(x)}</b><span>precio por ml*</span></div><div><b>${x.d||'–'} h</b><span>duración</span></div><div><b>${qp!==null?qp:rel.length}</b><span>${qp!==null?'calidad/precio':'gemelos'}</span></div></div>
+ <div class="fbox"><h5>Notas</h5><div class="pills">${x.no.map(n=>`<span class="on">${esc(n)}</span>`).join('')}</div><p style="font-size:13px;color:var(--suave);margin:10px 0 0">Familia: <b style="color:var(--tinta)">${esc(x.f)}</b></p></div>
+ <div class="fbox"><h5>Rendimiento en piel</h5><div class="mtr"><span>Duración</span><div class="track"><i style="width:${durPct(x)}%"></i></div><span>${x.d||'–'} h</span></div><div class="mtr"><span>Proyección</span><div class="track"><i style="width:${proyPct(x)}%"></i></div><span>${esc(x.pr||'–')}</span></div></div>
+ <div class="fbox"><h5>Cuándo usarlo</h5><div class="pills">${S.map(([k,t])=>`<span class="${x.s===k?'on':''}">${t}</span>`).join('')}${O.map(([k,t])=>`<span class="${x.o===k?'on':''}">${t}</span>`).join('')}</div></div>
+ ${rel.length?`<div class="fbox"><h5>${isClone?'Es gemelo de':'Sus gemelos'}</h5>${rel.slice(0,5).map(z=>{const d=Math.round((1-z.x.p/x.p)*100);return `<button type="button" class="frel" data-fi="${z.x.id}">${bottle(z.x,52)}<div><b>${esc(z.x.n)}</b><small>${esc(z.x.b)} · ${pm(z.x)}${d>0?` · -${d}%`:''}</small></div><span class="s" style="color:${simCol(z.sim)}">${z.sim}%</span></button>`}).join('')}</div>`:''}
+ <div class="acts"><button type="button" class="btn b1" data-buy="${x.id}">Dónde comprarlo</button><button type="button" class="btn b2" data-cmp="${x.id}">${(st.cmp||[]).includes(x.id)?'✓ En comparar':'Comparar'}</button><button type="button" class="btn b2" data-pick="${x.id}">Ver parecidos</button></div>
+ <p style="font-size:12px;color:var(--suave);margin:14px 0 0">*Estimado sobre un frasco de 100 ml. Duración y proyección son orientativas: cambian según la piel y el clima.</p>`;
+ $('#mFicha').classList.add('on');$('#mFicha .sheet').scrollTop=0}
+
+/* ===== Comparador ===== */
+st.cmp=st.cmp||[];
+function renderCbar(){const c=st.cmp.filter(i=>byId[i]);st.cmp=c;const b=$('#cbar');b.classList.toggle('on',c.length>0);
+ $('#cbl').innerHTML=c.map(i=>`<span>${esc(byId[i].n)}<button type="button" data-rm="${i}" aria-label="Quitar">×</button></span>`).join('');
+ $('#cgo').textContent=`Comparar (${c.length}/3)`}
+function toggleCmp(id){const i=st.cmp.indexOf(id);if(i>=0)st.cmp.splice(i,1);else{if(st.cmp.length>=3){toast('Podés comparar hasta 3 perfumes');return}st.cmp.push(id);toast(st.cmp.length<2?'Sumá otro perfume para comparar':'Listo, tocá "Comparar"')}save();renderCbar();
+ document.querySelectorAll(`[data-cmp="${id}"]`).forEach(b=>b.textContent=st.cmp.includes(id)?'✓ En comparar':'Comparar')}
+function openCmp(){const xs=st.cmp.map(i=>byId[i]).filter(Boolean);if(xs.length<2){toast('Elegí al menos 2 perfumes');return}
+ const minP=Math.min(...xs.map(x=>x.p)),maxD=Math.max(...xs.map(x=>x.d||0));
+ const simAB=(a,b)=>{const k=VB[a.id+'|'+b.id]?a.id+'|'+b.id:VB[b.id+'|'+a.id]?b.id+'|'+a.id:null;return k?Math.round(VB[k].sum/VB[k].n):null};
+ const common=xs.reduce((acc,x)=>acc.filter(n=>NSET[x.id].has(n)),[...NSET[xs[0].id]]);
+ const row=(t,f,best)=>`<tr><td>${t}</td>${xs.map(x=>`<td class="${best&&best(x)?'best':''}">${f(x)}</td>`).join('')}</tr>`;
+ const sims=[];for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++){const v=simAB(xs[i],xs[j]);if(v)sims.push(`${esc(xs[i].n)} ↔ ${esc(xs[j].n)}: <b style="color:${simCol(v)}">${v}%</b>`)}
+ $('#cmpBody').innerHTML=`<h3>Comparativa</h3><p>Lado a lado, para que elijas tranquilo.</p>
+ <table class="ctab"><tr><th></th>${xs.map(x=>`<th class="nm">${bottle(x,64)}<b>${esc(x.n)}</b><small>${esc(x.b)}</small></th>`).join('')}</tr>
+ ${row('Precio',x=>pm(x),x=>x.p===minP)}${row('Por ml*',x=>perMl(x),x=>x.p===minP)}${row('Duración',x=>(x.d||'–')+' h',x=>(x.d||0)===maxD)}${row('Proyección',x=>esc(x.pr||'–'))}${row('Familia',x=>esc(x.f))}${row('Temporada',x=>({verano:'Verano',invierno:'Invierno',todo:'Todo el año'}[x.s]||'–'))}${row('Uso',x=>({día:'Día',noche:'Noche',todo:'Todo uso'}[x.o]||'–'))}${row('Notas',x=>x.no.slice(0,4).map(esc).join(', '))}</table>
+ ${sims.length?`<div class="fbox"><h5>Parecido entre ellos</h5>${sims.map(s=>`<div style="margin:4px 0;font-size:14px">${s}</div>`).join('')}</div>`:''}
+ ${common.length?`<div class="fbox"><h5>Notas en común</h5><div class="pills">${common.map(n=>`<span class="on">${esc(n)}</span>`).join('')}</div></div>`:''}
+ <div class="acts"><button type="button" class="btn b2" id="cClear">Vaciar comparación</button></div>
+ <p style="font-size:12px;color:var(--suave);margin:12px 0 0">*Estimado sobre 100 ml. En verde, el mejor de cada fila.</p>`;
+ $('#mCmp').classList.add('on')}
+$('#cbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.rm){toggleCmp(t.dataset.rm);return}if(t.id==='cgo')openCmp()});
+$('#cmpBody').addEventListener('click',e=>{if(e.target.id==='cClear'){st.cmp=[];save();renderCbar();$('#mCmp').classList.remove('on')}});
+
+/* ===== Quiz: ¿Cuál es el gemelo? ===== */
+const QPAIRS=(()=>{const out=[];L.forEach(l=>{let a=byId[l[0]],b=byId[l[1]];if(!a||!b)return;if(a.p<b.p)[a,b]=[b,a];const v=VB[key(l[0],l[1])],sim=Math.round(v.sum/v.n);if(sim>=78&&b.c==='Árabe'&&a.c!=='Árabe')out.push({o:a,c:b,sim})});return out})();
+let QZ=null;
+function quizStart(){const pool=[...QPAIRS].sort(()=>Math.random()-.5).slice(0,5);QZ={i:0,ok:0,rs:pool,ans:null};quizRender();$('#mQuiz').classList.add('on')}
+function quizRender(){const b=$('#quizBody');
+ if(QZ.i>=QZ.rs.length){st.qbest=Math.max(st.qbest||0,QZ.ok);save();
+  const msg=QZ.ok===5?'¡Nariz de oro! 👃✨':QZ.ok>=3?'¡Muy bien! Sabés bastante':'Para la próxima… Olfi te ayuda 😉';
+  b.innerHTML=`<h3>Resultado</h3><div class="res"><b>${QZ.ok}/5</b>${msg}<p style="color:var(--suave);font-size:14px">Tu mejor puntaje: ${st.qbest}/5</p></div><div class="acts"><button type="button" class="btn b1 full" data-qagain="1">Jugar de nuevo</button></div>`;return}
+ const r=QZ.rs[QZ.i];if(!r.opts){const used=new Set([r.c.id]);const others=P.filter(x=>x.c==='Árabe'&&x.id!==r.c.id&&!alts(r.o.id).some(z=>z.x.id===x.id)).sort(()=>Math.random()-.5).slice(0,2);r.opts=[r.c,...others].sort(()=>Math.random()-.5)}
+ b.innerHTML=`<div class="bar">${QZ.rs.map((_,j)=>`<i class="${j<QZ.i?'d':''}"></i>`).join('')}</div>
+ <h3 style="margin-top:14px">¿Cuál es su gemelo árabe?</h3>
+ <div class="q">${bottle(r.o,78)}<div><b>${esc(r.o.n)}</b><small>${esc(r.o.b)} · ${pm(r.o)}</small></div></div>
+ ${r.opts.map(x=>{let cl='';if(QZ.ans){if(x.id===r.c.id)cl='ok';else if(x.id===QZ.ans)cl='no'}return `<button type="button" class="opt ${cl}" data-qa="${x.id}" ${QZ.ans?'disabled':''}>${bottle(x,48)}<span><b>${esc(x.n)}</b><small>${esc(x.b)} · ${pm(x)}</small></span></button>`}).join('')}
+ ${QZ.ans?`<p style="margin:6px 0 12px">${QZ.ans===r.c.id?'✅ ¡Correcto!':'❌ Era <b>'+esc(r.c.n)+'</b>.'} Huele ${r.sim}% a ${esc(r.o.n)} y sale ${pm(r.c)}.</p><div class="acts"><button type="button" class="btn b1 full" data-qnext="1">${QZ.i===QZ.rs.length-1?'Ver resultado':'Siguiente'}</button></div>`:''}`}
+$('#quizBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.qa&&!QZ.ans){QZ.ans=t.dataset.qa;if(QZ.ans===QZ.rs[QZ.i].c.id)QZ.ok++;quizRender()}
+ else if(t.dataset.qnext){QZ.i++;QZ.ans=null;quizRender()}
+ else if(t.dataset.qagain)quizStart()});
+
+/* clics de ficha y comparar en cualquier lugar */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fi],[data-cmp],[data-quiz]');if(!t)return;
+ if(t.closest('#res')&&!t.dataset.fi&&!t.dataset.cmp&&!t.dataset.quiz)return;
+ e.stopPropagation();
+ if(t.dataset.quiz)return quizStart();
+ if(t.dataset.cmp)return toggleCmp(t.dataset.cmp);
+ if(t.dataset.fi){$('#mCmp').classList.remove('on');return openFicha(t.dataset.fi)}},true);
+$('#fichaBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.buy){$('#mFicha').classList.remove('on');return openBuy(t.dataset.buy)}
+ if(t.dataset.pick){$('#mFicha').classList.remove('on');go('buscar');return pick(t.dataset.pick)}});
+renderCbar();
 refreshWho();renderRes();renderCol();renderAcc();
 }
 </script>
